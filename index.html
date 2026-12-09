@@ -207,10 +207,27 @@ const fmtIn=n=>Number(n)>0?Number(n).toLocaleString('es-VE',{minimumFractionDigi
 const fmtDay=d=>d.split('-').reverse().join('/');
 function bcvFor(d){const h=bcv.historial||{};if(h[d]>0)return {v:h[d],src:'bcv',d};const prev=Object.keys(h).filter(k=>k<d).sort().pop();return prev&&(new Date(d)-new Date(prev))/864e5<=4?{v:h[prev],src:'vigente',d:prev}:null}
 function rateInfo(d){return db.rates[d]>0?{v:db.rates[d],src:'manual',d}:bcvFor(d)}
-function renderBcvChip(){const i=bcvFor(today()),c=$('bcvChip');c.classList.toggle('off',!i);$('bcvVal').textContent=i?fmtRate(i.v):'—';
- let m=i?`Fecha valor ${fmtDay(i.d)}`:'Sin datos automáticos';
- if(bcv.actualizado){const t=new Date(bcv.actualizado),ago=(Date.now()-t)/36e5;m+=` · act. ${t.toLocaleString('es-VE',{timeZone:'America/Caracas',day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'})}`;c.classList.toggle('stale',ago>36)}
- if(bcv.sinConexion)m+=' · sin conexión';$('bcvMeta').textContent=m}
+function latestBcv(){
+ const actual=bcv.actual;
+ if(actual&&actual.fecha&&Number(actual.usd)>0)return {v:Number(actual.usd),src:'bcv',d:actual.fecha};
+ const h=bcv.historial||{},keys=Object.keys(h).filter(k=>Number(h[k])>0).sort();
+ if(!keys.length)return null;
+ const d=keys[keys.length-1];return {v:Number(h[d]),src:'bcv',d};
+}
+function renderBcvChip(){
+ const i=latestBcv(),c=$('bcvChip');
+ c.classList.toggle('off',!i);
+ $('bcvVal').textContent=i?fmtRate(i.v):'—';
+ let m=i?`Última tasa publicada · fecha valor ${fmtDay(i.d)}`:'Sin datos automáticos';
+ if(i){
+  const ageDays=Math.max(0,Math.floor((Date.parse(today()+'T00:00:00Z')-Date.parse(i.d+'T00:00:00Z'))/864e5));
+  if(ageDays>4)m+=` · dato con ${ageDays} días; verifica si el BCV publicó una tasa más reciente`;
+  c.classList.toggle('stale',ageDays>4||!!bcv.sinConexion);
+ }else c.classList.toggle('stale',!!bcv.sinConexion);
+ if(bcv.actualizado){const t=new Date(bcv.actualizado);m+=` · consulta ${t.toLocaleString('es-VE',{timeZone:'America/Caracas',day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'})}`;}
+ if(bcv.sinConexion)m+=' · sin conexión';
+ $('bcvMeta').textContent=m;
+}
 async function refreshBcv(avisar){try{const r=await fetch(BCV_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();if(!d||typeof d.historial!=='object')throw Error('formato');bcv={...d,sinConexion:false};try{localStorage.setItem(BCV_KEY,JSON.stringify(bcv))}catch{}if(avisar)notify('Tasa BCV actualizada')}catch{bcv.sinConexion=true;if(avisar)notify('No se pudo consultar la tasa automática. Se muestra el último dato guardado.')}
  renderBcvChip();if($('recordModal').classList.contains('open')){const f=$('fRate');if(!rateTouched&&!f.value.trim()){const i=rateInfo($('fDate').value);if(i)f.value=fmtIn(i.v)}calcPreview();rateHint()}}
 function loadDB(){try{const raw=localStorage.getItem(DBKEY);if(raw){const d=JSON.parse(raw);return {records:Array.isArray(d.records)?d.records:[],rates:d.rates&&typeof d.rates==='object'?d.rates:{},settings:{...blank.settings,...d.settings}}}const old=localStorage.getItem('diezmos_v2');if(old){const d=JSON.parse(old),records=(d.recs||[]).map(r=>({id:r.id||uid(),date:r.date,rate:Number(r.rate)||0,bs:Number(r.bs)||0,name:r.name||'',ced:r.ced||'',phone:r.cel||'',bank:r.ban||'',ref:r.cta||'',state:r.mun||'',city:r.ciu||'',presence:r.par||'',community:r.com||''}));const migrated={records,rates:d.rates||{},settings:{...blank.settings}};localStorage.setItem(DBKEY,JSON.stringify(migrated));return migrated}return structuredClone(blank)}catch{return structuredClone(blank)}}
