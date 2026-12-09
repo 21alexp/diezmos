@@ -257,7 +257,7 @@
 </section>
 </div>
 
-<div class="modal" id="recordModal"><div class="dialog"><h2 id="modalTitle">Registrar diezmo</h2><div class="field wide" id="previousPersonField"><label for="previousPerson">Reutilizar datos de una persona registrada anteriormente</label><select id="previousPerson"><option value="">Persona nueva / seleccionar una persona anterior…</option></select><small class="muted">Al elegir una persona se completarán sus datos y comunidad. La fecha, referencia y monto serán para el nuevo registro.</small></div><div class="form-grid">
+<div class="modal" id="recordModal"><div class="dialog"><h2 id="modalTitle">Registrar diezmo</h2><div class="form-grid">
  <div class="field"><label>Fecha del pago *</label><input type="date" id="fDate"></div>
  <div class="field"><label>Tasa BCV (Bs por USD) *</label><input id="fRate" inputmode="decimal" placeholder="Ej. 250,00"></div>
  <div class="field"><label>Monto recibido en Bs *</label><input id="fBs" inputmode="decimal" placeholder="0,00"></div>
@@ -274,7 +274,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 'use strict';
-const DBKEY='control_diezmos_v3';
+let DBKEY='control_diezmos_guest_v3';
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const monthNow=today().slice(0,7);
@@ -283,7 +283,7 @@ const parseNum=v=>{let s=String(v??'').trim().replace(/\s/g,'');if(s.includes(',
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const blank={records:[],rates:{},settings:{name:'CONTROL DE DIEZMOS',subtitle:'Administración y registro financiero',theme:'dark',logo:'',logoWidth:116,logoHeight:76,printLogoEnabled:true,printColumns:['date','name','ced','phone','bank','ref','state','city','presence','community','bs','rate','usd'],statsCharts:['monthly','count','average','community'],reportCharts:['monthly','count'],printOrientation:'landscape',chartOrientation:'same'}};
-let db=loadDB(),editId=null,rateTouched=false;
+let db=structuredClone(blank),editId=null,rateTouched=false;
 const BCV_URL='tasas-bcv.json',BCV_KEY='control_diezmos_bcv_v1';
 let bcv=(()=>{try{return JSON.parse(localStorage.getItem(BCV_KEY))||{}}catch{return {}}})();
 const fmtRate=n=>Number(n).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:4});
@@ -291,9 +291,6 @@ const fmtIn=n=>Number(n)>0?Number(n).toLocaleString('es-VE',{minimumFractionDigi
 const fmtDay=d=>d.split('-').reverse().join('/');
 function bcvFor(d){const h=bcv.historial||{};if(h[d]>0)return {v:h[d],src:'bcv',d};const prev=Object.keys(h).filter(k=>k<d).sort().pop();return prev&&(new Date(d)-new Date(prev))/864e5<=4?{v:h[prev],src:'vigente',d:prev}:null}
 function rateInfo(d){return db.rates[d]>0?{v:db.rates[d],src:'manual',d}:bcvFor(d)}
-// Para un registro nuevo de hoy, prioriza siempre la última tasa BCV publicada.
-// La tasa se copia al formulario y el usuario puede editarla sin alterar el histórico.
-function formRateInfo(d){if(d===today()){const latest=latestBcv();return latest?{...latest,src:latest.d===d?'bcv':'latest'}:rateInfo(d)}return rateInfo(d)}
 function latestBcv(){
  const actual=bcv.actual;
  if(actual&&actual.fecha&&Number(actual.usd)>0)return {v:Number(actual.usd),src:'bcv',d:actual.fecha};
@@ -316,8 +313,8 @@ function renderBcvChip(){
  $('bcvMeta').textContent=m;
 }
 async function refreshBcv(avisar){try{const r=await fetch(BCV_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();if(!d||typeof d.historial!=='object')throw Error('formato');bcv={...d,sinConexion:false};try{localStorage.setItem(BCV_KEY,JSON.stringify(bcv))}catch{}if(avisar)notify('Tasa BCV actualizada')}catch{bcv.sinConexion=true;if(avisar)notify('No se pudo consultar la tasa automática. Se muestra el último dato guardado.')}
- renderBcvChip();if($('recordModal').classList.contains('open')){const f=$('fRate');if(!rateTouched&&!f.value.trim()){const i=formRateInfo($('fDate').value);if(i)f.value=fmtIn(i.v)}calcPreview();rateHint()}}
-function loadDB(){try{const raw=localStorage.getItem(DBKEY);if(raw){const d=JSON.parse(raw);return {records:Array.isArray(d.records)?d.records:[],rates:d.rates&&typeof d.rates==='object'?d.rates:{},settings:{...blank.settings,...d.settings}}}const old=localStorage.getItem('diezmos_v2');if(old){const d=JSON.parse(old),records=(d.recs||[]).map(r=>({id:r.id||uid(),date:r.date,rate:Number(r.rate)||0,bs:Number(r.bs)||0,name:r.name||'',ced:r.ced||'',phone:r.cel||'',bank:r.ban||'',ref:r.cta||'',state:r.mun||'',city:r.ciu||'',presence:r.par||'',community:r.com||''}));const migrated={records,rates:d.rates||{},settings:{...blank.settings}};localStorage.setItem(DBKEY,JSON.stringify(migrated));return migrated}return structuredClone(blank)}catch{return structuredClone(blank)}}
+ renderBcvChip();if($('recordModal').classList.contains('open')){const f=$('fRate');if(!rateTouched&&!f.value.trim()){const i=rateInfo($('fDate').value);if(i)f.value=fmtIn(i.v)}calcPreview();rateHint()}}
+function loadDB(allowLegacy=false){try{const raw=localStorage.getItem(DBKEY);if(raw){const d=JSON.parse(raw);return {records:Array.isArray(d.records)?d.records:[],rates:d.rates&&typeof d.rates==='object'?d.rates:{},settings:{...blank.settings,...d.settings}}}if(allowLegacy){const old=localStorage.getItem('diezmos_v2');if(old){const d=JSON.parse(old),records=(d.recs||[]).map(r=>({id:r.id||uid(),date:r.date,rate:Number(r.rate)||0,bs:Number(r.bs)||0,name:r.name||'',ced:r.ced||'',phone:r.cel||'',bank:r.ban||'',ref:r.cta||'',state:r.mun||'',city:r.ciu||'',presence:r.par||'',community:r.com||''}));const migrated={records,rates:d.rates||{},settings:{...blank.settings}};localStorage.setItem(DBKEY,JSON.stringify(migrated));return migrated}}return structuredClone(blank)}catch{return structuredClone(blank)}}
 function saveDB(){let localSaved=false;try{localStorage.setItem(DBKEY,JSON.stringify(db));localSaved=true}catch(e){try{localStorage.removeItem(BCV_KEY);localStorage.setItem(DBKEY,JSON.stringify(db));localSaved=true}catch(e2){console.error('No se pudo guardar en localStorage:',e2)}}$('storageInfo').textContent=localSaved?`${db.records.length} registros guardados localmente · Último guardado: ${new Date().toLocaleString('es-VE')}`:'No se pudo guardar una copia local. Se intentará sincronizar con Supabase; mantén esta página abierta.';schedulePush();if(!localSaved)notify('El almacenamiento local está lleno. Se intentará guardar en Supabase; verifica que hayas iniciado sesión.')}
 function notify(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.style.display='none',3500)}
 function usd(r){return r.rate>0?Number(r.bs)/Number(r.rate):0}
@@ -334,42 +331,16 @@ $('logoWidth').oninput=$('logoHeight').oninput=()=>{const w=Math.max(40,Math.min
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){notify('El logo debe pesar menos de 2 MB');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{db.settings.logo=reader.result;saveDB();applyIdentity();notify('Logo actualizado')};reader.readAsDataURL(f)};
 $('removeLogo').onclick=()=>{db.settings.logo='';saveDB();applyIdentity();$('logoFile').value='';notify('Logo eliminado')};
 function updateDatalists(){const map={peopleList:'name',bankList:'bank',stateList:'state',cityList:'city',presenceList:'presence',communityList:'community'};for(const [id,k] of Object.entries(map))$(id).innerHTML=[...new Set(db.records.map(r=>r[k]).filter(Boolean))].sort().map(v=>`<option value="${safe(v)}">`).join('')}
-function reusablePeople(){
- const sorted=[...db.records].filter(r=>r.name).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- const latest=new Map();
- for(const r of sorted){
-  const ced=(r.ced||'').trim().toLowerCase();
-  const key=ced?`ced:${ced}|com:${(r.community||'').trim().toLowerCase()}`:`nom:${(r.name||'').trim().toLowerCase()}|com:${(r.community||'').trim().toLowerCase()}|state:${(r.state||'').trim().toLowerCase()}|city:${(r.city||'').trim().toLowerCase()}`;
-  if(!latest.has(key))latest.set(key,r);
- }
- return [...latest.values()].sort((a,b)=>(a.community||'').localeCompare(b.community||'','es')||(a.name||'').localeCompare(b.name||'','es'));
-}
-function populatePreviousPeople(){
- const select=$('previousPerson'),people=reusablePeople();
- select.innerHTML='<option value="">Persona nueva / seleccionar una persona anterior…</option>'+people.map(r=>{
-  const details=[r.community,r.city,r.ced?`C.I. ${r.ced}`:'',r.date?`último registro ${fmtDay(r.date)}`:''].filter(Boolean).join(' · ');
-  return `<option value="${safe(r.id)}">${safe(r.name)}${details?' — '+safe(details):''}</option>`;
- }).join('');
-}
-function usePreviousPerson(id){
- const r=db.records.find(x=>x.id===id);if(!r)return;
- const vals={fName:r.name||'',fCed:r.ced||'',fPhone:r.phone||'',fBank:r.bank||'',fState:r.state||'',fCity:r.city||'',fPresence:r.presence||'',fCommunity:r.community||''};
- for(const [k,v] of Object.entries(vals))$(k).value=v;
- // No copiar referencia ni monto: corresponden al nuevo aporte.
- $('fRef').value='';$('fBs').value='';calcPreview();
- notify(`Datos de ${r.name} cargados. Completa fecha, referencia y monto del nuevo aporte.`);
-}
-function openRecord(id=null){editId=id;const r=db.records.find(x=>x.id===id);$('modalTitle').textContent=id?'Editar registro':'Registrar diezmo';$('previousPersonField').style.display=id?'none':'';populatePreviousPeople();$('previousPerson').value='';const defaultRate=r?.rate??formRateInfo(today())?.v??'';const vals={fDate:r?.date||today(),fRate:fmtIn(defaultRate),fBs:r?.bs??'',fName:r?.name??'',fCed:r?.ced??'',fPhone:r?.phone??'',fBank:r?.bank??'',fRef:r?.ref??'',fState:r?.state??'',fCity:r?.city??'',fPresence:r?.presence??'',fCommunity:r?.community??''};rateTouched=!!r;for(const [k,v] of Object.entries(vals))$(k).value=v;calcPreview();rateHint();$('recordModal').classList.add('open');$('fName').focus()}
+function openRecord(id=null){editId=id;const r=db.records.find(x=>x.id===id);$('modalTitle').textContent=id?'Editar registro':'Registrar diezmo';const vals={fDate:r?.date||today(),fRate:fmtIn(r?.rate??rateInfo(today())?.v),fBs:r?.bs??'',fName:r?.name??'',fCed:r?.ced??'',fPhone:r?.phone??'',fBank:r?.bank??'',fRef:r?.ref??'',fState:r?.state??'',fCity:r?.city??'',fPresence:r?.presence??'',fCommunity:r?.community??''};rateTouched=!!r;for(const [k,v] of Object.entries(vals))$(k).value=v;calcPreview();rateHint();$('recordModal').classList.add('open');$('fName').focus()}
 function closeRecord(){$('recordModal').classList.remove('open')}
 $('newBtn').onclick=$('newBtn2').onclick=()=>openRecord();$('cancelRecord').onclick=closeRecord;
-$('previousPerson').onchange=e=>{if(e.target.value)usePreviousPerson(e.target.value)};
 $('fBs').oninput=calcPreview;$('fRate').oninput=()=>{rateTouched=true;calcPreview();rateHint()};
-$('fDate').onchange=()=>{const i=formRateInfo($('fDate').value);if(!rateTouched||!$('fRate').value.trim()){$('fRate').value=i?fmtIn(i.v):'';rateTouched=false}calcPreview();rateHint()};
-$('rateHint').onclick=e=>{if(e.target.id==='useRate'){const i=formRateInfo($('fDate').value);if(i){$('fRate').value=fmtIn(i.v);rateTouched=false;calcPreview();rateHint()}}};
+$('fDate').onchange=()=>{const i=rateInfo($('fDate').value);if(!rateTouched||!$('fRate').value.trim()){$('fRate').value=i?fmtIn(i.v):'';rateTouched=false}calcPreview();rateHint()};
+$('rateHint').onclick=e=>{if(e.target.id==='useRate'){const i=rateInfo($('fDate').value);if(i){$('fRate').value=fmtIn(i.v);rateTouched=false;calcPreview();rateHint()}}};
 function calcPreview(){const b=parseNum($('fBs').value),r=parseNum($('fRate').value);$('usdPreview').textContent=b>0&&r>0?`$ ${money(b/r)} USD`:'—'}
-function rateHint(){const d=$('fDate').value,i=formRateInfo(d),cur=parseNum($('fRate').value);let t;
+function rateHint(){const d=$('fDate').value,i=rateInfo(d),cur=parseNum($('fRate').value);let t;
  if(!i)t='No hay tasa automática ni guardada para esta fecha. Escribe a mano la tasa BCV del día en que se hizo el pago (puede ser de días atrás).';
- else{const o=i.src==='manual'?'tasa de referencia que guardaste para esa fecha':i.src==='bcv'?'tasa BCV automática de esa fecha':i.src==='latest'?`última tasa BCV disponible (fecha valor ${fmtDay(i.d)})`:`última tasa BCV vigente (fecha valor ${fmtDay(i.d)})`;t=`${fmtRate(i.v)} Bs/USD · ${o}.`;
+ else{const o=i.src==='manual'?'tasa de referencia que guardaste para esa fecha':i.src==='bcv'?'tasa BCV automática de esa fecha':`última tasa BCV vigente (fecha valor ${fmtDay(i.d)})`;t=`${fmtRate(i.v)} Bs/USD · ${o}.`;
   if(cur>0&&Math.abs(cur-i.v)>1e-6)t+=` Estás usando ${fmtRate(cur)} (manual). <button class="btn small" type="button" id="useRate">Usar ${fmtRate(i.v)}</button>`;
   else if(cur>0)t+=' Aplicada.'}
  $('rateHint').innerHTML=t}
@@ -423,11 +394,23 @@ renderBcvChip();refreshBcv();setInterval(refreshBcv,15*60*1000);document.addEven
 const SUPABASE_URL='https://zekloqnjfmlabfqepfss.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_YbvxVhho_StoAzLDdfQtoQ_VqapJRc9';
 // ----------------------------------------------------------
-const SYNC_TABLE='diezmos_data',SYNC_META='control_diezmos_sync_v1',SYNC_KEYS=['records','rates','settings'];
+const SYNC_TABLE='diezmos_data',SYNC_KEYS=['records','rates','settings'];
+let SYNC_META='control_diezmos_sync_guest_v1';
 const syncOn=!SUPABASE_URL.startsWith('PEGA')&&!SUPABASE_ANON_KEY.startsWith('PEGA')&&!!window.supabase;
 let sb=null,syncUser=null,pushTimer=null,syncBusy=false,syncAgain=false;
-let meta=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_META))||{}}catch{return {}}})();
+let meta={};
 meta.base=meta.base||{};meta.sent=meta.sent||{};
+function activateAccount(user){
+  // Cada cuenta usa una base local y metadatos de sincronización independientes.
+  DBKEY='control_diezmos_v3_user_'+user.id;
+  SYNC_META='control_diezmos_sync_v1_user_'+user.id;
+  db=loadDB(false);
+  try{meta=JSON.parse(localStorage.getItem(SYNC_META))||{}}catch{meta={}}
+  meta.base=meta.base||{};meta.sent=meta.sent||{};
+  clearTimeout(pushTimer);syncAgain=false;
+  refreshAfterCloud();
+  setSync('Cuenta cargada');
+}
 const saveMeta=()=>{try{localStorage.setItem(SYNC_META,JSON.stringify(meta))}catch{}};
 const hashStr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+(h>>>0)};
 const partHash=k=>hashStr(JSON.stringify(db[k]));
@@ -478,18 +461,23 @@ async function doLogin(){
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   $('authBtn').disabled=false;
   if(error){m.textContent='Correo o contraseña incorrectos.';m.style.display='block';return}
-  syncUser=data.user;$('authPass').value='';$('authModal').classList.remove('open');await syncNow(true)
+  syncUser=data.user;activateAccount(syncUser);$('authPass').value='';$('authModal').classList.remove('open');await syncNow(true)
 }
 async function syncInit(){
   if(!syncOn){setSync(window.supabase?'Falta configurar':'Solo local');return}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-  sb.auth.onAuthStateChange((ev,s)=>{syncUser=s?.user||null});
+  sb.auth.onAuthStateChange((ev,s)=>{
+    const next=s?.user||null;
+    if(next&&next.id!==syncUser?.id){syncUser=next;activateAccount(next);setTimeout(()=>syncNow(),0)}
+    else if(!next&&syncUser){syncUser=null;clearTimeout(pushTimer);db=structuredClone(blank);DBKEY='control_diezmos_guest_v3';SYNC_META='control_diezmos_sync_guest_v1';meta={base:{},sent:{}};refreshAfterCloud();setSync('Sin sesión');}
+  });
   $('authBtn').onclick=doLogin;$('authPass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
-  $('authSkip').onclick=()=>{$('authModal').classList.remove('open');setSync('Solo local')};
+  $('authSkip').onclick=()=>{$('authModal').classList.remove('open');DBKEY='control_diezmos_guest_v3';db=loadDB(false);refreshAfterCloud();setSync('Solo local')};
   $('syncChip').onclick=$('syncNowBtn').onclick=()=>syncUser?syncNow(true):showAuth();
-  $('syncLogin').onclick=async()=>{if(!syncUser)return showAuth();await sb.auth.signOut();syncUser=null;setSync('Sin sesión');notify('Sesión cerrada. Los datos siguen en este dispositivo.')};
+  $('syncLogin').onclick=async()=>{if(!syncUser)return showAuth();await sb.auth.signOut();notify('Sesión cerrada. Los datos de esa cuenta ya no se muestran en este dispositivo.')};
   const {data}=await sb.auth.getSession();syncUser=data.session?.user||null;
-  if(!syncUser){setSync('Sin sesión');showAuth();return}
+  if(!syncUser){db=structuredClone(blank);setSync('Sin sesión');showAuth();return}
+  activateAccount(syncUser);
   await syncNow();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
   window.addEventListener('online',()=>syncNow());
