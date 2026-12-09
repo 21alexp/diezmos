@@ -1,6 +1,11 @@
 {
-  "actualizado": null,
+  "actualizado": "2026-12-09T14:38:57.490Z",
   "fuente": "https://www.bcv.org.ve/",
-  "actual": null,
-  "historial": {}
+  "actual": {
+    "fecha": "2026-12-01",
+    "usd": 937.3539
+  },
+  "historial": {
+    "2026-12-01": 937.3539
+  }
 }
