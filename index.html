@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#18232e">
+<title>Control de Diezmos</title>
+<style id="printOrientationStyle">@page{size:letter landscape;margin:0}@page rpt{size:letter landscape;margin:0}@page charts{size:letter landscape;margin:0}</style>
+<style>
+:root{color-scheme:dark;--bg:#111a23;--panel:#1b2834;--panel2:#223240;--text:#e8eef3;--muted:#9aaaba;--line:#344655;--accent:#55b895;--accent2:#173d35;--danger:#d87575;--blue:#729ac4;--shadow:0 8px 28px #0002}
+:root[data-theme="light"]{color-scheme:light;--bg:#edf1f3;--panel:#f8fafb;--panel2:#e9eff2;--text:#263744;--muted:#687987;--line:#d3dde2;--accent:#278568;--accent2:#e1f1eb;--danger:#b94f4f;--blue:#547eaa;--shadow:0 8px 24px #25374612}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.bcv{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:7px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;cursor:pointer;line-height:1.25;text-align:right;user-select:none}.bcv .l{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}.bcv b{font-size:21px;color:var(--accent);font-variant-numeric:tabular-nums}.bcv small{font-size:11px;color:var(--muted)}.bcv.off b{color:var(--muted)}.bcv.stale small{color:#d98324}#rateHint .btn{margin-left:8px;vertical-align:middle}.app{max-width:1500px;margin:auto;padding:22px}.top{display:flex;align-items:center;gap:18px;padding:20px 22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:18px;min-width:0}.logo{width:116px;height:76px;object-fit:contain;border-radius:8px;display:none}.brand h1{font-size:22px;letter-spacing:.03em;margin:0}.brand p{margin:3px 0 0;color:var(--muted)}.top-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:9px;font-weight:600}.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#10251e}.btn.danger{color:var(--danger)}.btn.small{padding:5px 8px;font-size:12px}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.nav button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:10px 14px;border-radius:9px}.nav button.active{background:var(--accent2);color:var(--accent);border-color:var(--accent)}
+.page{display:none}.page.active{display:block}.toolbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}.field label{font-size:12px;color:var(--muted);font-weight:600}.field input,.field select,.field textarea,input,select,textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}.field input:focus,.field select:focus,input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.metric .k{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;margin:5px 0 1px;font-variant-numeric:tabular-nums}.metric small{color:var(--muted)}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 12px}.section-title h2{font-size:17px;margin:0}.section-title p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.chart{height:270px;display:flex;align-items:stretch;gap:9px;padding:16px 8px 4px;border-bottom:1px solid var(--line)}.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}.bar-value{font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;max-width:100%;overflow:visible;background:var(--panel2);padding:2px 4px;border-radius:5px;line-height:1.2;font-variant-numeric:tabular-nums}.bar-track{height:205px;width:min(36px,75%);display:flex;align-items:flex-end;background:var(--panel2);border-radius:7px 7px 2px 2px;overflow:hidden}.bar-fill{width:100%;background:linear-gradient(180deg,var(--accent),#347d68);border-radius:6px 6px 0 0;min-height:2px}.bar-fill.bs{background:linear-gradient(180deg,var(--blue),#456b93)}.bar-label{font-size:10px;font-weight:700;color:var(--muted)}.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chart-panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}.chart-panel h3{font-size:15px;margin:0 0 3px}.chart-panel p{font-size:11px;color:var(--muted);margin:0}.vchart{height:245px;display:flex;align-items:stretch;gap:7px;padding:18px 4px 3px;border-bottom:1px solid var(--line);overflow:hidden}.vbar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.vbar-value{font-size:11px;font-weight:900;color:var(--text);background:var(--panel2);padding:3px 4px;border-radius:5px;white-space:nowrap;font-variant-numeric:tabular-nums}.vbar-track{height:165px;width:min(38px,80%);background:var(--panel2);display:flex;align-items:flex-end;border-radius:6px 6px 2px 2px;overflow:hidden}.vbar-fill{width:100%;min-height:2px;background:linear-gradient(180deg,#27a879,#17634f);border-radius:5px 5px 0 0}.vbar-label{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.chart-picks{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 12px;background:var(--panel2);border-radius:9px;margin:8px 0 14px}.chart-picks label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:980px}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:nowrap}th{background:var(--panel2);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}td.num{text-align:center;font-variant-numeric:tabular-nums}tbody tr:hover{background:var(--panel2)}tfoot{font-weight:700;background:var(--accent2)}.muted{color:var(--muted)}.empty{text-align:center;padding:28px;color:var(--muted)}
+.badge{display:inline-flex;border-radius:30px;padding:3px 8px;background:var(--accent2);color:var(--accent);font-size:11px;font-weight:700}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal.open{display:flex}.dialog{width:min(760px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}.dialog h2{margin:0 0 16px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.form-grid .wide{grid-column:1/-1}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}.preview{padding:12px;background:var(--accent2);border:1px solid var(--accent);border-radius:9px;font-size:19px;font-weight:700;color:var(--accent)}
+.notice{padding:12px 14px;background:var(--panel2);border-left:3px solid var(--blue);border-radius:8px;color:var(--muted);margin:10px 0}.notice.warn{border-color:#c79a4b}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:9px;display:none;z-index:50;box-shadow:var(--shadow)}
+@media(max-width:850px){.chart-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.app{padding:12px}.top{align-items:flex-start;flex-direction:column}.top-actions{margin:0;justify-content:flex-start}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.metric strong{font-size:19px}.form-grid,.two{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.brand h1{font-size:18px}.logo{width:82px;height:60px}}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{color-scheme:light!important;--bg:#fff;--panel:#fff;--panel2:#eef2f5;--text:#17212b;--muted:#526273;--line:#cbd5dc;--accent:#278568;--accent2:#e1f1eb}
+  html{background:#fff!important}
+  html,body{width:auto!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;color:#17212b!important;font-size:9pt!important;overflow:visible!important;border:0!important;outline:0!important}
+  *,*::before,*::after{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff!important}
+  .app{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;box-shadow:none!important}
+  .top,.nav,.toolbar,.no-print,.modal,#toast,.page:not(#reports){display:none!important}
+  #reports{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0.45in!important;overflow:visible!important;border:0!important;box-shadow:none!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}
+  .print-portrait #reports{padding:0.4in!important}
+  #reports>*{max-width:100%!important;min-width:0!important}
+  .print-head{display:flex!important;align-items:center;gap:12px;width:100%;min-width:0;border:0!important;border-bottom:2px solid #347e9e!important;padding:0 0 9px;margin:0 0 12px;break-after:avoid}
+  #printLogo[style*="display: none"]{display:none!important}
+  .print-head img{object-fit:contain;flex:0 0 auto;max-width:150px!important;max-height:72px!important}
+  .print-head>div{min-width:0;overflow-wrap:anywhere}
+  .print-head h1{font-size:17pt;line-height:1.15;margin:0;color:#173d58!important}
+  .print-head p{font-size:9pt;margin:3px 0 0;color:#526273!important}
+  .cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0 0 10px!important}
+  .metric{min-width:0!important;overflow:hidden;background:#eef5f9!important;border:1px solid #cbd9e2!important;border-top:3px solid #2b8b70!important;border-radius:5px!important;padding:8px 10px!important;box-shadow:none!important;break-inside:avoid}
+  .metric strong{font-size:14pt!important;line-height:1.2;color:#173d58!important;overflow-wrap:anywhere}
+  .metric .k{font-size:8pt;color:#526273!important}.metric small{font-size:7pt;color:#617384!important}
+  .panel{width:100%!important;min-width:0!important;margin:0 0 10px!important;padding:8px!important;background:#fff!important;color:#17212b!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+  .section-title{display:block!important;margin:0 0 7px!important}.section-title h2{font-size:11pt;color:#173d58!important}.section-title p{font-size:8pt;color:#526273!important}
+  .table-wrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;border:0!important;border-radius:0!important}
+  #reportDetail table,#reportCommunity table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;border-collapse:collapse!important;font-size:8.5pt!important}
+  #reportDetail th,#reportDetail td,#reportCommunity th,#reportCommunity td{min-width:0!important;padding:5px 4px!important;border:1px solid #cbd5dc!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-align:center!important;vertical-align:middle!important}
+  #reportDetail td.c-date,#reportDetail td.c-ced,#reportDetail td.c-phone,#reportDetail td.c-ref,#reportDetail td.c-bs,#reportDetail td.c-rate,#reportDetail td.c-usd,#reportDetail th.c-bs,#reportDetail th.c-rate,#reportDetail th.c-usd,#reportDetail th.c-date,#reportCommunity td:nth-child(n+5){white-space:nowrap!important}
+  #reportDetail th,#reportCommunity th{position:static!important;background:#244d68!important;color:#fff!important;font-size:7.5pt!important;line-height:1.15!important}
+  #reportDetail tbody tr:nth-child(even),#reportCommunity tbody tr:nth-child(even){background:#f1f6f9!important}
+  #reportDetail tbody tr,#reportCommunity tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  #reportDetail thead,#reportCommunity thead{display:table-header-group!important}
+  #reportDetail tfoot{display:table-row-group!important;background:#e1f0e9!important;color:#173d35!important;font-weight:800!important}
+  #reportChartGrid:empty{display:none!important;break-before:auto!important;page-break-before:auto!important}
+  #reportChartGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;min-width:0!important;margin:0!important;break-before:page!important;page-break-before:always!important;align-items:start!important}
+  .chart-panel{display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;padding:9px!important;margin:0!important;background:#fff!important;border:1px solid #cbd9e2!important;border-top:3px solid #347e9e!important;border-radius:5px!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important;overflow:hidden!important}
+  .chart-panel h3{font-size:9pt!important;line-height:1.2;color:#173d58!important;margin:0 0 3px!important;overflow-wrap:anywhere}
+  .chart-panel p{font-size:7pt!important;line-height:1.25;color:#526273!important;margin:0 0 3px!important}
+  .vchart{display:flex!important;width:100%!important;min-width:0!important;height:170px!important;max-height:170px!important;gap:3px!important;padding:12px 2px 2px!important;margin:2px 0 0!important;border-bottom:1px solid #9aabb8!important;overflow:hidden!important;align-items:stretch!important}
+  .vbar{flex:1 1 0!important;min-width:0!important;max-width:none!important;gap:3px!important;overflow:hidden!important}
+  .vbar-value{display:block!important;max-width:100%!important;padding:2px 1px!important;font-size:6.5pt!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;background:#e8f1f8!important;color:#102b43!important;border-radius:3px!important}
+  .vbar-track{height:112px!important;max-height:112px!important;width:min(24px,85%)!important;flex:0 0 112px!important;background:#edf1f4!important;border-radius:4px 4px 1px 1px!important;overflow:hidden!important}
+  .vbar-fill{background:linear-gradient(180deg,#2aa879,#17634f)!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .vbar-label{max-width:100%!important;font-size:6.5pt!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;color:#263b4d!important}
+  .chart{height:175px!important;min-width:0!important;gap:3px!important;padding:8px 2px 2px!important;overflow:hidden!important}
+  .bar-col{min-width:0!important;gap:3px!important}.bar-value{font-size:6.5pt!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:2px!important;color:#102b43!important;background:#e8f1f8!important}.bar-track{height:125px!important;width:min(22px,80%)!important;background:#edf1f4!important}.bar-label{font-size:6.5pt!important;color:#263b4d!important}
+  #printHead,#reportCards,#reportDetail,#reportCommunity,.print-note,.signature{page:rpt}
+  #reportChartGrid,#reports.has-charts .print-note,#reports.has-charts .signature{page:charts}
+  .print-note{display:block!important;color:#526273!important;font-size:7pt!important;margin:8px 0!important}
+  .signature{display:flex!important;gap:24px!important;margin:24px 0 0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  .signature div{flex:1;min-width:0;border-top:1px solid #84939d;text-align:center;padding-top:5px;font-size:8pt}
+  .page,.panel,.chart-panel,.metric{max-width:100%!important}
+  h1,h2,h3,p{orphans:2;widows:2}
+  .print-portrait #reportDetail table,.print-portrait #reportCommunity table{font-size:8pt!important}
+  .print-portrait #reports[data-wide="1"] #reportDetail table{font-size:7pt!important}
+  .print-portrait #reports[data-wide="1"] #reportDetail th,.print-portrait #reports[data-wide="1"] #reportDetail td{padding:4px 2px!important}
+  .print-portrait #reports[data-wide="1"] #reportDetail th{font-size:6.5pt!important}
+  .print-charts-portrait #reportChartGrid{grid-template-columns:1fr!important}
+  .print-charts-portrait .vchart{height:210px!important;max-height:210px!important}
+  .print-charts-portrait .vbar-track{height:150px!important;max-height:150px!important;flex-basis:150px!important}
+  .print-charts-portrait .chart{height:210px!important}
+  .print-charts-portrait .bar-track{height:160px!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><img id="brandLogo" class="logo" alt="Logo institucional"><div><h1 id="brandName">CONTROL DE DIEZMOS</h1><p id="brandSubtitle">Administración y registro financiero</p></div></div>
+ <div class="top-actions"><div class="bcv off" id="bcvChip" role="button" tabindex="0" title="Toca para actualizar la tasa"><span class="l">Dólar BCV · Bs por USD</span><b id="bcvVal">—</b><small id="bcvMeta">Consultando…</small></div><button class="btn" id="syncChip" title="Estado de sincronización con la nube">☁ …</button><button class="btn primary" id="newBtn">＋ Registrar diezmo</button><button class="btn" id="themeBtn">☼ Cambiar tema</button></div>
+</header>
+<nav class="nav">
+ <button class="active" data-page="dashboard">Panel principal</button><button data-page="records">Registros</button><button data-page="stats">Estadísticas</button><button data-page="reports">Informes</button><button data-page="settings">Configuración</button>
+</nav>
+
+<section class="page active" id="dashboard">
+ <div class="toolbar">
+  <div class="field"><label>Mes del resumen</label><input type="month" id="dashMonth"></div>
+  <div class="field"><label>Moneda del resumen y gráficos</label><select id="currency"><option value="both">Ambas monedas</option><option value="usd">Dólares (USD)</option><option value="bs">Bolívares (Bs)</option></select></div>
+  <button class="btn" id="goRecords">Ver registros del mes</button>
+ </div>
+ <div class="cards" id="dashCards"></div>
+ <div class="grid2">
+  <div class="panel"><div class="section-title"><div><h2>Ingresos por mes</h2><p>Comparación de enero a diciembre del año seleccionado</p></div><select id="chartYear" aria-label="Año del gráfico"></select></div><div id="monthlyChart"></div></div>
+  <div class="panel"><div class="section-title"><div><h2>Resumen por comunidad</h2><p>Distribución del mes seleccionado</p></div></div><div id="communitySummary"></div></div>
+ </div>
+ <div class="panel"><div class="section-title"><div><h2>Centro de información</h2><p>Alertas y observaciones generadas a partir de tus registros</p></div></div><div id="insights"></div></div>
+</section>
+
+<section class="page" id="records">
+ <div class="toolbar">
+  <div class="field"><label>Mes</label><input type="month" id="filterMonth"></div>
+  <div class="field"><label>Buscar persona, cédula o referencia</label><input id="search" placeholder="Escribe para buscar…"></div>
+  <div class="field"><label>Estado</label><select id="filterState"><option value="">Todos</option></select></div>
+  <div class="field"><label>Ciudad</label><select id="filterCity"><option value="">Todas</option></select></div>
+  <div class="field"><label>Comunidad</label><select id="filterCommunity"><option value="">Todas</option></select></div>
+  <button class="btn" id="clearFilters">Limpiar filtros</button>
+ </div>
+ <div class="panel"><div class="section-title"><div><h2>Detalle de registros</h2><p id="recordCount">0 registros</p></div><div class="top-actions"><button class="btn" id="exportCsv">Exportar CSV</button><button class="btn primary" id="newBtn2">＋ Nuevo registro</button></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Cédula</th><th>Estado / Ciudad</th><th>Presencia / Comunidad</th><th>Banco / Referencia</th><th class="num">Monto Bs</th><th class="num">Tasa del día</th><th class="num">Equiv. USD</th><th>Acciones</th></tr></thead><tbody id="recordsBody"></tbody><tfoot id="recordsFoot"></tfoot></table></div></div>
+</section>
+
+<section class="page" id="stats">
+ <div class="toolbar"><div class="field"><label>Año de análisis</label><select id="statsYear"></select></div><div class="field"><label>Moneda</label><select id="statsCurrency"><option value="both">Ambas monedas</option><option value="usd">USD</option><option value="bs">Bs</option></select></div></div>
+ <div class="cards" id="yearCards"></div>
+ <div class="panel"><h2>Gráficas que quiero visualizar</h2><p class="muted">Activa solo las gráficas que necesitas. Todas son de barras verticales.</p><div class="chart-picks" id="statsChartPicks"></div></div>
+ <div class="chart-grid" id="statsChartGrid"><div class="chart-panel" data-stat-panel="monthly"><h3>Ingresos por mes</h3><p>Comparación de montos del año seleccionado</p><div id="yearChart"></div></div><div class="chart-panel" data-stat-panel="count"><h3>Cantidad de aportes por mes</h3><p>Número de registros recibidos</p><div id="countChart"></div></div><div class="chart-panel" data-stat-panel="average"><h3>Aporte promedio por mes</h3><p>Monto promedio por registro</p><div id="averageChart"></div></div><div class="chart-panel" data-stat-panel="community"><h3>Comunidades con más aportes</h3><p>Distribución por comunidad en el año</p><div id="statsCommunityChart"></div></div></div>
+ <div class="panel"><div class="section-title"><div><h2>Historial mensual</h2><p>Registros y montos por mes</p></div></div><div class="table-wrap"><table style="min-width:450px"><thead><tr><th>Mes</th><th>Registros</th><th class="num">Total Bs</th><th class="num">Total USD</th></tr></thead><tbody id="yearTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="reports">
+ <div class="toolbar no-print">
+  <div class="field"><label>Mes del informe</label><input type="month" id="reportMonth"></div>
+  <div class="field"><label>Moneda que mostrar</label><select id="reportCurrency"><option value="both">Ambas monedas</option><option value="usd">Solo USD</option><option value="bs">Solo Bs</option></select></div>
+  <div class="field"><label>Contenido</label><select id="reportType"><option value="full">Informe completo</option><option value="summary">Solo resumen financiero</option><option value="community">Resumen por comunidad</option></select></div>
+  <div class="field"><label>Orientación del informe (tablas)</label><select id="printOrientation"><option value="landscape">Horizontal</option><option value="portrait">Vertical</option></select></div>
+  <div class="field"><label>Orientación de las gráficas</label><select id="chartOrientation"><option value="same">Igual que el informe</option><option value="landscape">Horizontal</option><option value="portrait">Vertical</option></select></div>
+  <button class="btn primary" id="printBtn">Imprimir / Guardar PDF</button><button class="btn" id="reportCsv">Exportar CSV</button>
+  <div class="field" style="flex-basis:100%"><label>Columnas que quiero incluir en el informe impreso</label><div class="print-fields" id="printFields" style="display:flex;gap:8px 14px;flex-wrap:wrap"></div></div>
+  <div class="field" style="flex-basis:100%"><label>Gráficas que quiero incluir en el informe impreso / PDF</label><div class="chart-picks" id="reportChartPicks"></div></div>
+ </div>
+ <div class="print-head" id="printHead" style="display:none"><img id="printLogo" alt=""><div><h1 id="printName">CONTROL DE DIEZMOS</h1><p id="printSubtitle">Informe mensual</p></div></div>
+ <div class="cards" id="reportCards"></div>
+ <div class="panel" id="reportDetail"><div class="section-title"><div><h2>Detalle de aportes</h2><p id="reportCaption"></p></div></div><div class="table-wrap"><table><thead><tr id="reportHeadRow"></tr></thead><tbody id="reportBody"></tbody><tfoot id="reportFoot"></tfoot></table></div></div>
+ <div class="panel" id="reportCommunity"><h2>Resumen por comunidad</h2><div class="table-wrap"><table style="min-width:500px"><thead><tr><th>Estado</th><th>Ciudad</th><th>Presencia</th><th>Comunidad</th><th>Registros</th><th class="num">Total Bs</th><th class="num">Total USD</th></tr></thead><tbody id="reportCommunityBody"></tbody></table></div></div>
+ <div class="chart-grid" id="reportChartGrid"></div>
+ <p class="print-note" style="display:none">Los equivalentes en USD se calculan con la tasa registrada para cada fecha de pago. Los valores históricos no se actualizan con la tasa actual.</p>
+ <div class="signature" style="display:none"><div>Elaborado por</div><div>Revisado por</div><div>Recibido por</div></div>
+</section>
+
+<section class="page" id="settings">
+ <div class="grid2">
+  <div class="panel"><div class="section-title"><div><h2>Identidad institucional</h2><p>Personaliza el encabezado de la aplicación y los informes</p></div></div>
+   <div class="field"><label>Nombre de la institución</label><input id="settingName" maxlength="100" placeholder="Nombre de la iglesia o institución"></div><br>
+   <div class="field"><label>Subtítulo</label><input id="settingSubtitle" maxlength="140" placeholder="Administración y registro financiero"></div><br>
+   <div class="field"><label>Logo (PNG, JPG, SVG o WebP)</label><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml"></div>
+   <div style="display:flex;align-items:center;gap:14px;margin:12px 0;flex-wrap:wrap"><img id="logoPreview" alt="Vista previa del logo" style="display:none;max-width:280px;max-height:140px;object-fit:contain;background:var(--panel2);padding:8px;border-radius:8px"><button class="btn danger" id="removeLogo">Quitar logo</button></div>
+   <div class="two"><div class="field"><label>Ancho del logo (px)</label><input type="number" id="logoWidth" min="40" max="500" step="5"></div><div class="field"><label>Alto del logo (px)</label><input type="number" id="logoHeight" min="30" max="300" step="5"></div></div>
+   <label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input type="checkbox" id="printLogoEnabled"> Incluir el logo en el informe impreso / PDF</label>
+   <button class="btn primary" id="saveIdentity">Guardar identidad</button>
+  </div>
+  <div class="panel"><h2>Apariencia</h2><p class="muted">Puedes cambiar el tema cuando quieras.</p><div class="field"><label>Tema</label><select id="settingTheme"><option value="dark">Oscuro elegante</option><option value="light">Claro suave</option></select></div><br><button class="btn" id="saveTheme">Aplicar tema</button>
+   <div class="notice">El logo y las preferencias se guardan en la nube (Supabase) y se sincronizan entre tus dispositivos cuando has iniciado sesión.</div>
+  </div>
+ </div>
+ <div class="panel"><h2>Tasas de cambio BCV</h2><p class="muted">Cada registro conserva la tasa utilizada al momento del pago. El sistema nunca modifica automáticamente tasas de registros anteriores.</p><div class="two"><div class="field"><label>Fecha efectiva de la tasa</label><input type="date" id="rateDate"></div><div class="field"><label>Bs por USD</label><input id="rateValue" inputmode="decimal" placeholder="Ej. 250,00"></div></div><br><button class="btn primary" id="saveRate">Guardar tasa de referencia</button><div class="notice warn">Si seleccionas una fecha sin tasa registrada, introduce la tasa que corresponda a la fecha efectiva y verifica su fuente oficial. No se asignará silenciosamente una tasa de otro día.</div><div id="ratesList"></div></div>
+ <div class="panel"><h2>Respaldo y recuperación</h2><p class="muted">Descarga periódicamente una copia de todos tus registros y configuraciones.</p><div class="top-actions" style="justify-content:flex-start"><button class="btn primary" id="backupBtn">Descargar respaldo JSON</button><button class="btn" id="restoreBtn">Restaurar respaldo</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div><div class="notice">La restauración reemplaza los datos locales actuales. Descarga un respaldo antes de restaurar otro archivo.</div></div>
+ <div class="panel"><h2>Estado del almacenamiento</h2><p><span class="badge" id="syncBadge">Solo local</span></p><p class="muted" id="syncUser">Sin sesión iniciada</p><p class="muted">Los datos se guardan en este dispositivo y, con la sesión iniciada, se suben automáticamente a tu base de datos en Supabase para verlos desde cualquier otro dispositivo.</p><div class="top-actions" style="justify-content:flex-start"><button class="btn primary" id="syncNowBtn">Sincronizar ahora</button><button class="btn" id="syncLogin">Iniciar sesión</button></div><p id="storageInfo" class="muted"></p></div>
+</section>
+</div>
+
+<div class="modal" id="recordModal"><div class="dialog"><h2 id="modalTitle">Registrar diezmo</h2><div class="form-grid">
+ <div class="field"><label>Fecha del pago *</label><input type="date" id="fDate"></div>
+ <div class="field"><label>Tasa BCV (Bs por USD) *</label><input id="fRate" inputmode="decimal" placeholder="Ej. 250,00"></div>
+ <div class="field"><label>Monto recibido en Bs *</label><input id="fBs" inputmode="decimal" placeholder="0,00"></div>
+ <div class="field wide"><label>Equivalente histórico</label><div class="preview" id="usdPreview">—</div></div>
+ <div class="field wide"><label>Nombre completo *</label><input id="fName" list="peopleList" autocomplete="off"></div>
+ <div class="field"><label>Cédula</label><input id="fCed"></div><div class="field"><label>Celular</label><input id="fPhone" placeholder="0414-0000000"></div><div class="field"><label>Banco</label><input id="fBank" list="bankList"></div>
+ <div class="field wide"><label>Referencia bancaria</label><input id="fRef"></div>
+ <div class="field"><label>Estado</label><input id="fState" list="stateList"></div><div class="field"><label>Ciudad</label><input id="fCity" list="cityList"></div><div class="field"><label>Presencia</label><input id="fPresence" list="presenceList"></div>
+ <div class="field wide"><label>Comunidad</label><input id="fCommunity" list="communityList"></div>
+ </div><datalist id="peopleList"></datalist><datalist id="bankList"></datalist><datalist id="stateList"></datalist><datalist id="cityList"></datalist><datalist id="presenceList"></datalist><datalist id="communityList"></datalist>
+ <div id="rateHint" class="notice"></div><div class="form-actions"><button class="btn" id="cancelRecord">Cancelar</button><button class="btn primary" id="saveRecord">Guardar registro</button></div></div></div>
+<div class="modal" id="authModal"><div class="dialog" style="width:min(420px,100%)"><h2>Iniciar sesión</h2><p class="muted">Entra para guardar tus datos en la nube y verlos desde cualquier dispositivo.</p><div class="field"><label>Correo</label><input id="authEmail" type="email" autocomplete="username"></div><br><div class="field"><label>Contraseña</label><input id="authPass" type="password" autocomplete="current-password"></div><div id="authMsg" class="notice warn" style="display:none"></div><div class="form-actions"><button class="btn" id="authSkip">Usar solo en este dispositivo</button><button class="btn primary" id="authBtn">Entrar</button></div></div></div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+const DBKEY='control_diezmos_v3';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const monthNow=today().slice(0,7);
+const money=n=>Number(n||0).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parseNum=v=>{let s=String(v??'').trim().replace(/\s/g,'');if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.')}return Number(s)||0};
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const blank={records:[],rates:{},settings:{name:'CONTROL DE DIEZMOS',subtitle:'Administración y registro financiero',theme:'dark',logo:'',logoWidth:116,logoHeight:76,printLogoEnabled:true,printColumns:['date','name','ced','phone','bank','ref','state','city','presence','community','bs','rate','usd'],statsCharts:['monthly','count','average','community'],reportCharts:['monthly','count'],printOrientation:'landscape',chartOrientation:'same'}};
+let db=loadDB(),editId=null,rateTouched=false;
+const BCV_URL='tasas-bcv.json',BCV_KEY='control_diezmos_bcv_v1';
+let bcv=(()=>{try{return JSON.parse(localStorage.getItem(BCV_KEY))||{}}catch{return {}}})();
+const fmtRate=n=>Number(n).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:4});
+const fmtIn=n=>Number(n)>0?Number(n).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:true}):'';
+const fmtDay=d=>d.split('-').reverse().join('/');
+function bcvFor(d){const h=bcv.historial||{};if(h[d]>0)return {v:h[d],src:'bcv',d};const prev=Object.keys(h).filter(k=>k<d).sort().pop();return prev&&(new Date(d)-new Date(prev))/864e5<=4?{v:h[prev],src:'vigente',d:prev}:null}
+function rateInfo(d){return db.rates[d]>0?{v:db.rates[d],src:'manual',d}:bcvFor(d)}
+function renderBcvChip(){const i=bcvFor(today()),c=$('bcvChip');c.classList.toggle('off',!i);$('bcvVal').textContent=i?fmtRate(i.v):'—';
+ let m=i?`Fecha valor ${fmtDay(i.d)}`:'Sin datos automáticos';
+ if(bcv.actualizado){const t=new Date(bcv.actualizado),ago=(Date.now()-t)/36e5;m+=` · act. ${t.toLocaleString('es-VE',{timeZone:'America/Caracas',day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'})}`;c.classList.toggle('stale',ago>36)}
+ if(bcv.sinConexion)m+=' · sin conexión';$('bcvMeta').textContent=m}
+async function refreshBcv(avisar){try{const r=await fetch(BCV_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();if(!d||typeof d.historial!=='object')throw Error('formato');bcv={...d,sinConexion:false};try{localStorage.setItem(BCV_KEY,JSON.stringify(bcv))}catch{}if(avisar)notify('Tasa BCV actualizada')}catch{bcv.sinConexion=true;if(avisar)notify('No se pudo consultar la tasa automática. Se muestra el último dato guardado.')}
+ renderBcvChip();if($('recordModal').classList.contains('open')){const f=$('fRate');if(!rateTouched&&!f.value.trim()){const i=rateInfo($('fDate').value);if(i)f.value=fmtIn(i.v)}calcPreview();rateHint()}}
+function loadDB(){try{const raw=localStorage.getItem(DBKEY);if(raw){const d=JSON.parse(raw);return {records:Array.isArray(d.records)?d.records:[],rates:d.rates&&typeof d.rates==='object'?d.rates:{},settings:{...blank.settings,...d.settings}}}const old=localStorage.getItem('diezmos_v2');if(old){const d=JSON.parse(old),records=(d.recs||[]).map(r=>({id:r.id||uid(),date:r.date,rate:Number(r.rate)||0,bs:Number(r.bs)||0,name:r.name||'',ced:r.ced||'',phone:r.cel||'',bank:r.ban||'',ref:r.cta||'',state:r.mun||'',city:r.ciu||'',presence:r.par||'',community:r.com||''}));const migrated={records,rates:d.rates||{},settings:{...blank.settings}};localStorage.setItem(DBKEY,JSON.stringify(migrated));return migrated}return structuredClone(blank)}catch{return structuredClone(blank)}}
+function saveDB(){try{localStorage.setItem(DBKEY,JSON.stringify(db));$('storageInfo').textContent=`${db.records.length} registros guardados localmente · Último guardado: ${new Date().toLocaleString('es-VE')}`;schedulePush()}catch(e){notify('No se pudo guardar. El almacenamiento del navegador podría estar lleno; descarga un respaldo.');}}
+function notify(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.style.display='none',3500)}
+function usd(r){return r.rate>0?Number(r.bs)/Number(r.rate):0}
+function monthRecords(m){return db.records.filter(r=>!m||r.date?.slice(0,7)===m)}
+function sum(records){return records.reduce((a,r)=>({bs:a.bs+Number(r.bs||0),usd:a.usd+usd(r),count:a.count+1}),{bs:0,usd:0,count:0})}
+function setTheme(t){document.documentElement.dataset.theme=t;db.settings.theme=t;saveDB();$('settingTheme').value=t}
+function applyIdentity(){const s=db.settings;$('brandName').textContent=s.name||'CONTROL DE DIEZMOS';$('brandSubtitle').textContent=s.subtitle||'';$('settingName').value=s.name||'';$('settingSubtitle').value=s.subtitle||'';$('settingTheme').value=s.theme||'dark';const w=Math.max(40,Math.min(500,Number(s.logoWidth)||116)),h=Math.max(30,Math.min(300,Number(s.logoHeight)||76));$('logoWidth').value=w;$('logoHeight').value=h;$('printLogoEnabled').checked=s.printLogoEnabled!==false;$('brandLogo').style.display=s.logo?'block':'none';$('brandLogo').src=s.logo||'';$('brandLogo').style.width=w+'px';$('brandLogo').style.height=h+'px';$('logoPreview').style.display=s.logo?'block':'none';$('logoPreview').src=s.logo||'';$('logoPreview').style.width=Math.min(w,280)+'px';$('logoPreview').style.height=Math.min(h,140)+'px';$('printLogo').src=s.logo||'';$('printLogo').style.display=s.logo&&s.printLogoEnabled!==false?'block':'none';$('printLogo').style.width=w+'px';$('printLogo').style.height=h+'px';$('printHead').style.display=s.logo&&s.printLogoEnabled!==false?'flex':'none';$('printName').textContent=s.name||'CONTROL DE DIEZMOS';}
+function switchPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='reports')renderReport();if(p==='stats')renderStats();if(p==='dashboard')renderDashboard();if(p==='records')renderRecords()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+$('themeBtn').onclick=()=>setTheme(db.settings.theme==='dark'?'light':'dark');
+$('saveTheme').onclick=()=>{setTheme($('settingTheme').value);notify('Tema actualizado')};
+$('saveIdentity').onclick=()=>{db.settings.name=$('settingName').value.trim()||'CONTROL DE DIEZMOS';db.settings.subtitle=$('settingSubtitle').value.trim();db.settings.logoWidth=Math.max(40,Math.min(500,Number($('logoWidth').value)||116));db.settings.logoHeight=Math.max(30,Math.min(300,Number($('logoHeight').value)||76));db.settings.printLogoEnabled=$('printLogoEnabled').checked;saveDB();applyIdentity();notify('Identidad y dimensiones guardadas')};
+$('logoWidth').oninput=$('logoHeight').oninput=()=>{const w=Math.max(40,Math.min(500,Number($('logoWidth').value)||116)),h=Math.max(30,Math.min(300,Number($('logoHeight').value)||76));$('brandLogo').style.width=w+'px';$('brandLogo').style.height=h+'px';$('logoPreview').style.width=Math.min(w,280)+'px';$('logoPreview').style.height=Math.min(h,140)+'px'};$('printLogoEnabled').onchange=()=>{db.settings.printLogoEnabled=$('printLogoEnabled').checked;saveDB();applyIdentity()};
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){notify('El logo debe pesar menos de 2 MB');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{db.settings.logo=reader.result;saveDB();applyIdentity();notify('Logo actualizado')};reader.readAsDataURL(f)};
+$('removeLogo').onclick=()=>{db.settings.logo='';saveDB();applyIdentity();$('logoFile').value='';notify('Logo eliminado')};
+function updateDatalists(){const map={peopleList:'name',bankList:'bank',stateList:'state',cityList:'city',presenceList:'presence',communityList:'community'};for(const [id,k] of Object.entries(map))$(id).innerHTML=[...new Set(db.records.map(r=>r[k]).filter(Boolean))].sort().map(v=>`<option value="${safe(v)}">`).join('')}
+function openRecord(id=null){editId=id;const r=db.records.find(x=>x.id===id);$('modalTitle').textContent=id?'Editar registro':'Registrar diezmo';const vals={fDate:r?.date||today(),fRate:fmtIn(r?.rate??rateInfo(today())?.v),fBs:r?.bs??'',fName:r?.name??'',fCed:r?.ced??'',fPhone:r?.phone??'',fBank:r?.bank??'',fRef:r?.ref??'',fState:r?.state??'',fCity:r?.city??'',fPresence:r?.presence??'',fCommunity:r?.community??''};rateTouched=!!r;for(const [k,v] of Object.entries(vals))$(k).value=v;calcPreview();rateHint();$('recordModal').classList.add('open');$('fName').focus()}
+function closeRecord(){$('recordModal').classList.remove('open')}
+$('newBtn').onclick=$('newBtn2').onclick=()=>openRecord();$('cancelRecord').onclick=closeRecord;
+$('fBs').oninput=calcPreview;$('fRate').oninput=()=>{rateTouched=true;calcPreview();rateHint()};
+$('fDate').onchange=()=>{const i=rateInfo($('fDate').value);if(!rateTouched||!$('fRate').value.trim()){$('fRate').value=i?fmtIn(i.v):'';rateTouched=false}calcPreview();rateHint()};
+$('rateHint').onclick=e=>{if(e.target.id==='useRate'){const i=rateInfo($('fDate').value);if(i){$('fRate').value=fmtIn(i.v);rateTouched=false;calcPreview();rateHint()}}};
+function calcPreview(){const b=parseNum($('fBs').value),r=parseNum($('fRate').value);$('usdPreview').textContent=b>0&&r>0?`$ ${money(b/r)} USD`:'—'}
+function rateHint(){const d=$('fDate').value,i=rateInfo(d),cur=parseNum($('fRate').value);let t;
+ if(!i)t='No hay tasa automática ni guardada para esta fecha. Escribe a mano la tasa BCV del día en que se hizo el pago (puede ser de días atrás).';
+ else{const o=i.src==='manual'?'tasa de referencia que guardaste para esa fecha':i.src==='bcv'?'tasa BCV automática de esa fecha':`última tasa BCV vigente (fecha valor ${fmtDay(i.d)})`;t=`${fmtRate(i.v)} Bs/USD · ${o}.`;
+  if(cur>0&&Math.abs(cur-i.v)>1e-6)t+=` Estás usando ${fmtRate(cur)} (manual). <button class="btn small" type="button" id="useRate">Usar ${fmtRate(i.v)}</button>`;
+  else if(cur>0)t+=' Aplicada.'}
+ $('rateHint').innerHTML=t}
+$('fName').onchange=()=>{if(editId)return;const n=$('fName').value.trim().toLowerCase();const old=[...db.records].reverse().find(r=>(r.name||'').toLowerCase()===n);if(!old)return;[['fCed','ced'],['fPhone','phone'],['fBank','bank'],['fState','state'],['fCity','city'],['fPresence','presence'],['fCommunity','community']].forEach(([a,b])=>{if(!$(a).value)$(a).value=old[b]||''})};
+$('saveRecord').onclick=()=>{const r={date:$('fDate').value,rate:parseNum($('fRate').value),bs:Math.round(parseNum($('fBs').value)*100)/100,name:$('fName').value.trim(),ced:$('fCed').value.trim(),phone:$('fPhone').value.trim(),bank:$('fBank').value.trim(),ref:$('fRef').value.trim().replace(/\s/g,''),state:$('fState').value.trim(),city:$('fCity').value.trim(),presence:$('fPresence').value.trim(),community:$('fCommunity').value.trim()};if(!r.name||!r.date||!(r.rate>0)||!(r.bs>0)){notify('Completa nombre, fecha, tasa válida y monto mayor que cero');return}if(r.date>today()){if(!confirm('La fecha del pago está en el futuro. ¿Deseas continuar?'))return}const duplicate=r.ref&&db.records.some(x=>x.ref===r.ref&&x.id!==editId);if(duplicate&&!confirm('Ya existe un registro con esta referencia bancaria. ¿Deseas guardar de todas formas?'))return;r.id=editId||uid();if(editId){const i=db.records.findIndex(x=>x.id===editId);db.records[i]=r}else db.records.push(r);{const a=bcvFor(r.date);if(!a||Math.abs(a.v-r.rate)>1e-6)db.rates[r.date]=r.rate}saveDB();updateDatalists();closeRecord();$('dashMonth').value=r.date.slice(0,7);$('filterMonth').value=r.date.slice(0,7);renderAll();notify('Registro guardado correctamente')};
+function filteredRecords(){const m=$('filterMonth').value,q=$('search').value.trim().toLowerCase(),st=$('filterState').value,ci=$('filterCity').value,co=$('filterCommunity').value;return db.records.filter(r=>(!m||r.date.slice(0,7)===m)&&(!st||r.state===st)&&(!ci||r.city===ci)&&(!co||r.community===co)&&(!q||[r.name,r.ced,r.ref,r.phone,r.community].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'es'))}
+function refreshFilters(){[['filterState','state','Todos'],['filterCity','city','Todas'],['filterCommunity','community','Todas']].forEach(([id,k,all])=>{const old=$(id).value,vals=[...new Set(db.records.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));$(id).innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${safe(v)}</option>`).join('');$(id).value=vals.includes(old)?old:''})}
+function renderRecords(){refreshFilters();const R=filteredRecords(),s=sum(R);$('recordCount').textContent=`${R.length} registros · ${money(s.bs)} Bs · $ ${money(s.usd)} USD`;$('recordsBody').innerHTML=R.length?R.map(r=>`<tr><td>${safe(r.date.split('-').reverse().join('/'))}</td><td><b>${safe(r.name)}</b></td><td>${safe(r.ced)}</td><td>${safe(r.state)}${r.city?' / '+safe(r.city):''}</td><td>${safe(r.presence)}${r.community?' / '+safe(r.community):''}</td><td>${safe(r.bank)}${r.ref?' / '+safe(r.ref):''}</td><td class="num">${money(r.bs)}</td><td class="num">${money(r.rate)}</td><td class="num">${money(usd(r))}</td><td><button class="btn small" data-edit="${r.id}">Editar</button> <button class="btn small danger" data-delete="${r.id}">Borrar</button></td></tr>`).join():'<tr><td colspan="10" class="empty">No hay registros que coincidan con los filtros.</td></tr>';$('recordsFoot').innerHTML=`<tr><td colspan="6">TOTAL (${R.length} registros)</td><td class="num">${money(s.bs)}</td><td></td><td class="num">${money(s.usd)}</td><td></td></tr>`}
+$('recordsBody').onclick=e=>{const ed=e.target.dataset.edit,del=e.target.dataset.delete;if(ed)openRecord(ed);if(del){const r=db.records.find(x=>x.id===del);if(r&&confirm(`¿Eliminar el registro de ${r.name} del ${r.date}? Esta acción no se puede deshacer.`)){db.records=db.records.filter(x=>x.id!==del);saveDB();renderAll();notify('Registro eliminado')}}};
+['filterMonth','search','filterState','filterCity','filterCommunity'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderRecords));
+$('clearFilters').onclick=()=>{$('filterMonth').value=monthNow;$('search').value='';$('filterState').value='';$('filterCity').value='';$('filterCommunity').value='';renderRecords()};
+function metric(label,value,sub=''){return `<div class="metric"><div class="k">${label}</div><strong>${value}</strong><small>${sub}</small></div>`}
+function chartHTML(data,currency){const vals=data.map(x=>currency==='bs'?x.bs:x.usd),max=Math.max(...vals,0);return `<div class="chart">${data.map((x,i)=>{const v=vals[i],h=max?Math.max(v>0?2:0,v/max*100):0;return `<div class="bar-col" title="${x.label}: ${money(v)} ${currency==='bs'?'Bs':'USD'}"><div class="bar-value">${v?money(v):'—'}</div><div class="bar-track"><div class="bar-fill ${currency==='bs'?'bs':''}" style="height:${h}%"></div></div><div class="bar-label">${x.short}</div></div>`}).join('')}</div>`}
+function yearData(year){return Array.from({length:12},(_,i)=>{const m=String(i+1).padStart(2,'0'),R=db.records.filter(r=>r.date.startsWith(`${year}-${m}`)),s=sum(R);return {label:new Date(+year,i,1).toLocaleDateString('es-VE',{month:'long'}),short:new Date(+year,i,1).toLocaleDateString('es-VE',{month:'short'}).replace('.','').toUpperCase(),...s}})}
+function renderDashboard(){const m=$('dashMonth').value||monthNow,R=monthRecords(m),s=sum(R),active=new Set(R.map(r=>r.community).filter(Boolean)).size;$('dashCards').innerHTML=metric('Total histórico en USD','$ '+money(s.usd),'Conversión con la tasa de cada pago')+metric('Total recibido en Bs','Bs '+money(s.bs),'Suma de los montos recibidos')+metric('Registros',s.count,'Pagos del mes seleccionado')+metric('Comunidades activas',active,'Comunidades con registros en el mes');const year=Number(m.slice(0,4));$('chartYear').innerHTML=[...new Set([year,...db.records.map(r=>Number(r.date.slice(0,4)))])].sort((a,b)=>b-a).map(y=>`<option>${y}</option>`).join('');$('chartYear').value=String(year);renderMonthlyChart();const groups={};R.forEach(r=>{const k=[r.state,r.city,r.presence,r.community].join(' · ')||'Sin clasificar';groups[k]=(groups[k]||0)+1});const top=Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,8);$('communitySummary').innerHTML=top.length?top.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span>${safe(k)}</span><b>${v}</b></div>`).join():'<p class="empty">Aún no hay datos para este mes.</p>';const prev=new Date(year,Number(m.slice(5))-2,1),pm=`${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,'0')}`,ps=sum(monthRecords(pm));const delta=ps.usd?((s.usd-ps.usd)/ps.usd*100):null;const issues=[];if(delta!==null)issues.push(`El total equivalente en USD ${delta>=0?'aumentó':'disminuyó'} ${Math.abs(delta).toFixed(1)}% frente al mes anterior.`);if(R.some(r=>!r.ref))issues.push(`${R.filter(r=>!r.ref).length} registro(s) no tienen referencia bancaria.`);const refs=R.map(r=>r.ref).filter(Boolean),dups=refs.filter((x,i)=>refs.indexOf(x)!==i);if(dups.length)issues.push(`Hay referencias bancarias repetidas: ${[...new Set(dups)].join(', ')}.`);if(!R.length)issues.push('No hay registros para el mes seleccionado.');$('insights').innerHTML=issues.map(x=>`<div class="notice">${safe(x)}</div>`).join('')+'<div class="notice">Los importes USD son equivalentes históricos calculados con la tasa guardada en cada registro. No representan una revaluación a la tasa de hoy.</div>'}
+function renderMonthlyChart(){const year=$('chartYear').value||new Date().getFullYear(),data=yearData(year),c=$('currency').value;$('monthlyChart').innerHTML=c==='both'?`<div><p class="muted">Dólares (USD)</p>${chartHTML(data,'usd')}</div><div><p class="muted">Bolívares (Bs)</p>${chartHTML(data,'bs')}</div>`:`<p class="muted">${c==='usd'?'Dólares (USD)':'Bolívares (Bs)'}</p>${chartHTML(data,c)}`}
+$('dashMonth').onchange=()=>{renderDashboard();$('filterMonth').value=$('dashMonth').value};$('chartYear').onchange=renderMonthlyChart;$('currency').onchange=renderMonthlyChart;$('goRecords').onclick=()=>{ $('filterMonth').value=$('dashMonth').value;switchPage('records')};
+function fillYears(){const ys=[...new Set([new Date().getFullYear(),...db.records.map(r=>Number(r.date.slice(0,4)))])].sort((a,b)=>b-a);['statsYear'].forEach(id=>{const old=$(id).value;$(id).innerHTML=ys.map(y=>`<option>${y}</option>`).join();if(ys.includes(Number(old)))$(id).value=old})}
+const chartOptions=[['monthly','Ingresos mensuales'],['count','Cantidad de aportes'],['average','Aporte promedio'],['community','Aportes por comunidad']];
+function buildVerticalChart(labels,values,fmt){const max=Math.max(0,...values);if(!labels.length)return '<p class="empty">Sin datos suficientes para graficar.</p>';return `<div class="vchart">${labels.map((label,i)=>{const v=Number(values[i]||0),h=max?Math.max(v>0?2:0,v/max*100):0;return `<div class="vbar" title="${safe(label)}: ${safe(fmt(v))}"><div class="vbar-value">${safe(fmt(v))}</div><div class="vbar-track"><div class="vbar-fill" style="height:${h}%"></div></div><div class="vbar-label">${safe(label)}</div></div>`}).join('')}</div>`}
+function initChartPicks(){const stats=db.settings.statsCharts||chartOptions.map(x=>x[0]),reports=db.settings.reportCharts||['monthly','count'];$('statsChartPicks').innerHTML=chartOptions.map(([k,l])=>`<label><input type="checkbox" data-stat-chart="${k}" ${stats.includes(k)?'checked':''}> ${l}</label>`).join('');$('reportChartPicks').innerHTML=chartOptions.map(([k,l])=>`<label><input type="checkbox" data-report-chart="${k}" ${reports.includes(k)?'checked':''}> ${l}</label>`).join('');$('statsChartPicks').onchange=()=>{db.settings.statsCharts=[...$('statsChartPicks').querySelectorAll(':checked')].map(x=>x.dataset.statChart);saveDB();renderStats()};$('reportChartPicks').onchange=()=>{db.settings.reportCharts=[...$('reportChartPicks').querySelectorAll(':checked')].map(x=>x.dataset.reportChart);saveDB();renderReport()}}
+function renderStats(){fillYears();const y=Number($('statsYear').value||new Date().getFullYear()),data=yearData(y),yearRows=db.records.filter(r=>r.date.startsWith(String(y))),s=sum(yearRows),c=$('statsCurrency').value;$('yearCards').innerHTML=metric('Total anual USD','$ '+money(s.usd),'Equivalente histórico')+metric('Total anual Bs','Bs '+money(s.bs),'Montos originales recibidos')+metric('Registros',s.count,'Durante el año')+metric('Promedio mensual USD','$ '+money(s.usd/12),'Incluye meses sin registros');const months=data.map(x=>x.short||x.label.slice(0,3));const fmt=x=>(c==='bs'?'Bs ':'$ ')+money(x);$('yearChart').innerHTML=c==='both'?`<p class="muted">Dólares (USD)</p>${chartHTML(data,'usd')}<p class="muted">Bolívares (Bs)</p>${chartHTML(data,'bs')}`:`<p class="muted">${c==='usd'?'Dólares':'Bolívares'}</p>${chartHTML(data,c)}`;$('countChart').innerHTML=buildVerticalChart(months,data.map(x=>x.count),x=>String(Math.round(x))+' aportes');$('averageChart').innerHTML=buildVerticalChart(months,data.map(x=>{const total=c==='bs'?x.bs:x.usd;return x.count?total/x.count:0}),fmt);const cg={};yearRows.forEach(r=>{const k=r.community||'Sin comunidad';cg[k]=(cg[k]||0)+1});const top=Object.entries(cg).sort((a,b)=>b[1]-a[1]).slice(0,12);$('statsCommunityChart').innerHTML=buildVerticalChart(top.map(x=>x[0].slice(0,12)),top.map(x=>x[1]),x=>String(Math.round(x))+' aportes');$('yearTable').innerHTML=data.map(x=>`<tr><td style="text-transform:capitalize">${x.label}</td><td>${x.count}</td><td class="num">${money(x.bs)}</td><td class="num">${money(x.usd)}</td></tr>`).join('');const visible=new Set([...$('statsChartPicks').querySelectorAll(':checked')].map(x=>x.dataset.statChart));document.querySelectorAll('[data-stat-panel]').forEach(el=>el.style.display=visible.has(el.dataset.statPanel)?'':'none')}
+$('statsYear').onchange=renderStats;$('statsCurrency').onchange=renderStats;
+function groupRows(R){const g={};R.forEach(r=>{const k=[r.state,r.city,r.presence,r.community].join('|');if(!g[k])g[k]={parts:[r.state,r.city,r.presence,r.community],count:0,bs:0,usd:0};g[k].count++;g[k].bs+=Number(r.bs);g[k].usd+=usd(r)});return Object.values(g)}
+const reportFields=[['date','Fecha',r=>safe(r.date)],['name','Nombre',r=>safe(r.name)],['ced','Cédula',r=>safe(r.ced)],['phone','Teléfono',r=>safe(r.phone)],['bank','Banco',r=>safe(r.bank)],['ref','Referencia',r=>safe(r.ref)],['state','Estado',r=>safe(r.state)],['city','Ciudad',r=>safe(r.city)],['presence','Presencia',r=>safe(r.presence)],['community','Comunidad',r=>safe(r.community)],['bs','Monto Bs',r=>money(r.bs)],['rate','Tasa BCV',r=>money(r.rate)],['usd','Monto USD',r=>money(usd(r))]];
+function initPrintFields(){const chosen=db.settings.printColumns||reportFields.map(x=>x[0]);$('printFields').innerHTML=reportFields.map(([key,label])=>`<label style="display:flex;align-items:center;gap:5px;font-size:12px"><input type="checkbox" data-print-col="${key}" ${chosen.includes(key)?'checked':''}> ${label}</label>`).join('');$('printFields').onchange=e=>{if(!e.target.dataset.printCol)return;db.settings.printColumns=[...$('printFields').querySelectorAll('[data-print-col]:checked')].map(x=>x.dataset.printCol);saveDB();renderReport()}}
+function renderReport(){const m=$('reportMonth').value||monthNow,R=monthRecords(m),s=sum(R),c=$('reportCurrency').value,type=$('reportType').value,selected=new Set([...$('printFields').querySelectorAll('[data-print-col]:checked')].map(x=>x.dataset.printCol));$('printSubtitle').textContent=`Informe mensual · ${new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('es-VE',{month:'long',year:'numeric'})}`;$('reportCaption').textContent=`${R.length} registros · Tasas históricas según fecha de pago`;$('reportCards').innerHTML=metric('Registros',s.count,'Pagos registrados')+(c!=='usd'?metric('Total recibido Bs','Bs '+money(s.bs),'Montos originales'):'')+(c!=='bs'?metric('Equivalente USD','$ '+money(s.usd),'Tasa individual de cada pago'):'');const yr=Number(m.slice(0,4)),yrData=yearData(yr),reportChartKeys=[...$('reportChartPicks').querySelectorAll(':checked')].map(x=>x.dataset.reportChart),rlabels=yrData.map(x=>x.short||x.label.slice(0,3));const reportCharts={monthly:`<div class="chart-panel"><h3>Ingresos por mes</h3><p>Año ${yr} · montos históricos</p>${c==='both'?`<p>Dólares (USD)</p>${chartHTML(yrData,'usd')}<p>Bolívares (Bs)</p>${chartHTML(yrData,'bs')}`:`${buildVerticalChart(rlabels,yrData.map(x=>c==='bs'?x.bs:x.usd),x=>(c==='bs'?'Bs ':'$ ')+money(x))}`}</div>`,count:`<div class="chart-panel"><h3>Cantidad de aportes por mes</h3><p>Número de registros · ${yr}</p>${buildVerticalChart(rlabels,yrData.map(x=>x.count),x=>String(Math.round(x))+' aportes')}</div>`,average:`<div class="chart-panel"><h3>Aporte promedio por mes</h3><p>Promedio por registro · ${yr}</p>${buildVerticalChart(rlabels,yrData.map(x=>{const z=c==='bs'?x.bs:x.usd;return x.count?z/x.count:0}),x=>(c==='bs'?'Bs ':'$ ')+money(x))}</div>`,community:`<div class="chart-panel"><h3>Comunidades con más aportes</h3><p>Distribución del mes del informe</p>${(()=>{const g={};R.forEach(r=>{const k=r.community||'Sin comunidad';g[k]=(g[k]||0)+1});const a=Object.entries(g).sort((x,y)=>y[1]-x[1]).slice(0,12);return buildVerticalChart(a.map(x=>x[0].slice(0,12)),a.map(x=>x[1]),x=>String(Math.round(x))+' aportes')})()}</div>`};$('reportChartGrid').innerHTML=reportChartKeys.map(k=>reportCharts[k]||'').join('');$('reportChartGrid').style.display=reportChartKeys.length?'grid':'none';$('reports').classList.toggle('has-charts',reportChartKeys.length>0);$('reportDetail').style.display=type==='summary'||type==='community'?'none':'';$('reportCommunity').style.display=type==='community'||type==='full'?'':'none';const fields=reportFields.filter(([key])=>selected.has(key)&&!(c==='usd'&&key==='bs')&&!(c==='bs'&&key==='usd')&&!(c==='usd'&&key==='rate'));$('reports').dataset.wide=fields.length>10?'1':'0';$('reportHeadRow').innerHTML='<th>#</th>'+fields.map(([key,label])=>`<th class="c-${key}">${label}</th>`).join('');$('reportBody').innerHTML=R.map((r,i)=>`<tr><td>${i+1}</td>${fields.map(([key,label,fn])=>`<td class="${['bs','usd','rate'].includes(key)?'num':''} c-${key}">${fn(r)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${fields.length+1}" class="empty">Sin registros para este mes.</td></tr>`;const bsOn=fields.some(x=>x[0]==='bs'),usdOn=fields.some(x=>x[0]==='usd');$('reportFoot').innerHTML=`<tr><td colspan="${Math.max(1,fields.length+1-(bsOn?1:0)-(usdOn?1:0))}">TOTAL GENERAL</td>${bsOn?`<td class="num">${money(s.bs)}</td>`:''}${usdOn?`<td class="num">${money(s.usd)}</td>`:''}</tr>`;$('reportCommunityBody').innerHTML=groupRows(R).map(g=>`<tr>${g.parts.map(x=>`<td>${safe(x)}</td>`).join('')}<td>${g.count}</td><td class="num">${money(g.bs)}</td><td class="num">${money(g.usd)}</td></tr>`).join('');$('printLogo').style.display=db.settings.logo&&db.settings.printLogoEnabled!==false?'block':'none';$('printHead').style.display=db.settings.logo&&db.settings.printLogoEnabled!==false?'flex':'none'}
+$('reportMonth').onchange=renderReport;$('reportCurrency').onchange=renderReport;$('reportType').onchange=renderReport;
+function setPrintOrientation(save){const rep=$('printOrientation').value==='portrait'?'portrait':'landscape',cv=$('chartOrientation').value,ch=cv==='same'?rep:(cv==='portrait'?'portrait':'landscape'),m=rep==='portrait'?'0.42in':'0.45in',mc=ch==='portrait'?'0.42in':'0.45in',r=document.documentElement.classList;r.toggle('print-portrait',rep==='portrait');r.toggle('print-charts-portrait',ch==='portrait');$('printOrientationStyle').textContent=`@page{size:letter ${rep};margin:0}@page rpt{size:letter ${rep};margin:0}@page charts{size:letter ${ch};margin:0}`;if(save===true){db.settings.printOrientation=rep;db.settings.chartOrientation=cv;saveDB()}}
+$('printOrientation').value=db.settings.printOrientation||'landscape';$('chartOrientation').value=db.settings.chartOrientation||'same';
+$('printOrientation').onchange=$('chartOrientation').onchange=()=>setPrintOrientation(true);setPrintOrientation();
+$('printBtn').onclick=()=>{renderReport();setPrintOrientation();if(!monthRecords($('reportMonth').value).length){notify('No hay registros para imprimir');return}window.print()};
+function download(name,data,type='text/plain;charset=utf-8'){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function csv(R){const heads=['Fecha de pago','Nombre','Cedula','Celular','Banco','Referencia','Estado','Ciudad','Presencia','Comunidad','Monto Bs','Tasa Bs/USD','Equivalente USD'];const escCsv=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return [heads,...R.map(r=>[r.date,r.name,r.ced,r.phone,r.bank,r.ref,r.state,r.city,r.presence,r.community,r.bs,r.rate,Number(usd(r).toFixed(2))])].map(row=>row.map(escCsv).join(';')).join('\r\n')}
+$('exportCsv').onclick=()=>{const R=filteredRecords();if(!R.length)return notify('No hay registros para exportar');download('Diezmos_registros.csv','\ufeff'+csv(R),'text/csv;charset=utf-8')};
+$('reportCsv').onclick=()=>{const R=monthRecords($('reportMonth').value);if(!R.length)return notify('No hay registros');download(`Informe_diezmos_${$('reportMonth').value}.csv`,'\ufeff'+csv(R),'text/csv;charset=utf-8')};
+$('backupBtn').onclick=()=>download(`respaldo_diezmos_${today()}.json`,JSON.stringify({...db,exportedAt:new Date().toISOString(),version:3},null,2),'application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);let imported;if(Array.isArray(d.records)&&d.rates&&typeof d.rates==='object'){imported={records:d.records,rates:d.rates,settings:{...blank.settings,...(d.settings||{})}}}else if(Array.isArray(d.recs)){imported={records:d.recs.map(r=>({id:r.id||uid(),date:r.date,rate:Number(r.rate)||0,bs:Number(r.bs)||0,name:r.name||'',ced:r.ced||'',phone:r.cel||'',bank:r.ban||'',ref:r.cta||'',state:r.mun||'',city:r.ciu||'',presence:r.par||'',community:r.com||''})),rates:d.rates||{},settings:{...blank.settings}}}else throw Error();if(!confirm(`El respaldo contiene ${imported.records.length} registros. Reemplazará los datos locales actuales. ¿Continuar?`))return;db=imported;saveDB();applyIdentity();updateDatalists();renderAll();notify('Respaldo restaurado correctamente')}catch{notify('El archivo no parece ser un respaldo válido de Control de Diezmos')}};rd.readAsText(f);e.target.value=''};
+$('rateDate').value=today();$('saveRate').onclick=()=>{const d=$('rateDate').value,v=parseNum($('rateValue').value);if(!d||v<=0)return notify('Indica una fecha y una tasa válida');db.rates[d]=v;saveDB();renderRates();notify('Tasa de referencia guardada')};
+function renderRates(){const entries=Object.entries(db.rates).sort((a,b)=>b[0].localeCompare(a[0]));$('ratesList').innerHTML=entries.length?'<div class="table-wrap" style="margin-top:12px"><table style="min-width:300px"><thead><tr><th>Fecha efectiva</th><th>Tasa Bs/USD</th><th>Acción</th></tr></thead><tbody>'+entries.map(([d,v])=>`<tr><td>${d}</td><td>${money(v)}</td><td><button class="btn small" data-rate-edit="${d}">Usar</button> <button class="btn small danger" data-rate-del="${d}">Eliminar</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">No hay tasas de referencia guardadas.</p>'}
+$('ratesList').onclick=e=>{const d=e.target.dataset.rateEdit,del=e.target.dataset.rateDel;if(d){$('rateDate').value=d;$('rateValue').value=fmtIn(db.rates[d])}if(del&&confirm(`¿Eliminar tasa de referencia de ${del}? Los registros existentes conservarán su tasa.`)){delete db.rates[del];saveDB();renderRates()}};
+function renderAll(){renderDashboard();renderRecords();renderStats();renderReport();renderRates();updateDatalists();$('storageInfo').textContent=`${db.records.length} registros guardados localmente.`}
+$('dashMonth').value=monthNow;$('filterMonth').value=monthNow;$('reportMonth').value=monthNow;initPrintFields();initChartPicks();applyIdentity();setTheme(db.settings.theme||'dark');renderAll();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRecord()});
+$('bcvChip').onclick=()=>refreshBcv(true);$('bcvChip').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')refreshBcv(true)};
+renderBcvChip();refreshBcv();setInterval(refreshBcv,15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBcv()});
+
+/* ============ SINCRONIZACIÓN CON SUPABASE ============ */
+// 1) Pega aquí los dos datos de tu proyecto (Supabase → Project Settings → API)
+const SUPABASE_URL='https://zekloqnjfmlabfqepfss.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_YbvxVhho_StoAzLDdfQtoQ_VqapJRc9';
+// ----------------------------------------------------------
+const SYNC_TABLE='diezmos_data',SYNC_META='control_diezmos_sync_v1',SYNC_KEYS=['records','rates','settings'];
+const syncOn=!SUPABASE_URL.startsWith('PEGA')&&!SUPABASE_ANON_KEY.startsWith('PEGA')&&!!window.supabase;
+let sb=null,syncUser=null,pushTimer=null,syncBusy=false,syncAgain=false;
+let meta=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_META))||{}}catch{return {}}})();
+meta.base=meta.base||{};meta.sent=meta.sent||{};
+const saveMeta=()=>{try{localStorage.setItem(SYNC_META,JSON.stringify(meta))}catch{}};
+const hashStr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+(h>>>0)};
+const partHash=k=>hashStr(JSON.stringify(db[k]));
+const isBlank=k=>k==='records'?!db.records.length:k==='rates'?!Object.keys(db.rates).length:JSON.stringify(db.settings)===JSON.stringify(blank.settings);
+function setSync(txt,cls){const c=$('syncChip'),b=$('syncBadge');if(c)c.textContent='☁ '+txt;if(b)b.textContent=txt;if(c)c.style.borderColor=cls==='ok'?'var(--accent)':cls==='err'?'var(--danger)':'';$('syncUser').textContent=syncUser?('Sesión: '+syncUser.email):'Sin sesión iniciada';$('syncLogin').textContent=syncUser?'Cerrar sesión':'Iniciar sesión'}
+function showAuth(){$('authMsg').style.display='none';$('authModal').classList.add('open');setTimeout(()=>$('authEmail').focus(),50)}
+function backupLocal(k){try{localStorage.setItem('control_diezmos_copia_antes_de_nube',JSON.stringify({fecha:new Date().toISOString(),parte:k,datos:db[k]}))}catch{}}
+function applyCloud(k,row){db[k]=k==='settings'?{...blank.settings,...row.data}:k==='records'?(Array.isArray(row.data)?row.data:[]):(row.data&&typeof row.data==='object'?row.data:{});meta.base[k]=row.version;meta.sent[k]=partHash(k);saveMeta();try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch{}}
+function refreshAfterCloud(){document.documentElement.dataset.theme=db.settings.theme||'dark';applyIdentity();initPrintFields();initChartPicks();$('printOrientation').value=db.settings.printOrientation||'landscape';$('chartOrientation').value=db.settings.chartOrientation||'same';setPrintOrientation();updateDatalists();renderAll()}
+async function pushKey(k,ver){
+  const val=JSON.parse(JSON.stringify(db[k])),h=partHash(k);
+  const q=ver==null?sb.from(SYNC_TABLE).insert({key:k,data:val}).select('version'):sb.from(SYNC_TABLE).update({data:val}).eq('key',k).eq('version',ver).select('version');
+  const {data,error}=await q;
+  if(error){if(error.code==='23505'){syncAgain=true;return false}throw error}
+  if(!data||!data.length){syncAgain=true;return false}
+  meta.base[k]=data[0].version;meta.sent[k]=h;saveMeta();return true
+}
+async function syncNow(manual){
+  if(!syncOn||!syncUser)return;
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;setSync('Sincronizando…');
+  try{
+    const {data:rows,error}=await sb.from(SYNC_TABLE).select('key,data,version').in('key',SYNC_KEYS);
+    if(error)throw error;
+    const cloud=Object.fromEntries((rows||[]).map(r=>[r.key,r]));let ui=false;
+    for(const k of SYNC_KEYS){
+      const row=cloud[k],localChanged=!isBlank(k)&&partHash(k)!==meta.sent[k];
+      if(!row){if(!isBlank(k))await pushKey(k,null);continue}
+      const cloudChanged=row.version!==meta.base[k];
+      if(!cloudChanged&&!localChanged)continue;
+      if(!cloudChanged){await pushKey(k,row.version);continue}
+      if(!localChanged){applyCloud(k,row);ui=true;continue}
+      const nom={records:'los registros',rates:'las tasas',settings:'la configuración'}[k];
+      if(confirm(`Hay diferencias en ${nom} entre este dispositivo y la nube.\n\nAceptar = usar los de la NUBE (se guarda una copia de lo local).\nCancelar = conservar los de ESTE dispositivo y subirlos a la nube.`)){backupLocal(k);applyCloud(k,row);ui=true}
+      else await pushKey(k,row.version)
+    }
+    if(ui)refreshAfterCloud();
+    setSync('Sincronizado '+new Date().toLocaleTimeString('es-VE',{hour:'numeric',minute:'2-digit'}),'ok');
+    if(manual)notify('Datos sincronizados con la nube');
+  }catch(e){console.error(e);setSync('Sin sincronizar','err');if(manual)notify('No se pudo sincronizar: '+(e.message||e))}
+  finally{syncBusy=false;if(syncAgain){syncAgain=false;setTimeout(syncNow,300)}}
+}
+function schedulePush(){if(!syncOn||!syncUser)return;clearTimeout(pushTimer);setSync('Cambios pendientes…');pushTimer=setTimeout(()=>syncNow(),1500)}
+async function doLogin(){
+  const email=$('authEmail').value.trim(),password=$('authPass').value,m=$('authMsg');
+  if(!email||!password){m.textContent='Escribe tu correo y contraseña.';m.style.display='block';return}
+  $('authBtn').disabled=true;
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  $('authBtn').disabled=false;
+  if(error){m.textContent='Correo o contraseña incorrectos.';m.style.display='block';return}
+  syncUser=data.user;$('authPass').value='';$('authModal').classList.remove('open');await syncNow(true)
+}
+async function syncInit(){
+  if(!syncOn){setSync(window.supabase?'Falta configurar':'Solo local');return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  sb.auth.onAuthStateChange((ev,s)=>{syncUser=s?.user||null});
+  $('authBtn').onclick=doLogin;$('authPass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
+  $('authSkip').onclick=()=>{$('authModal').classList.remove('open');setSync('Solo local')};
+  $('syncChip').onclick=$('syncNowBtn').onclick=()=>syncUser?syncNow(true):showAuth();
+  $('syncLogin').onclick=async()=>{if(!syncUser)return showAuth();await sb.auth.signOut();syncUser=null;setSync('Sin sesión');notify('Sesión cerrada. Los datos siguen en este dispositivo.')};
+  const {data}=await sb.auth.getSession();syncUser=data.session?.user||null;
+  if(!syncUser){setSync('Sin sesión');showAuth();return}
+  await syncNow();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+  window.addEventListener('online',()=>syncNow());
+  setInterval(()=>{if(!document.hidden)syncNow()},2*60*1000);
+}
+syncInit();
+</script>
+</body>
+</html>
