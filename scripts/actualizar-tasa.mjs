@@ -31,17 +31,37 @@ function descargar(url, saltos = 0) {
   });
 }
 
+const NUM = /(\d{1,3}(?:\.\d{3})+|\d+),(\d{2,})/;
+const aTexto = h => h
+  .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+const aNumero = t => Math.round(parseFloat(t.replace(/\./g, '').replace(',', '.')) * 1e8) / 1e8;
+
 export function leerTasa(html) {
-  const i = html.search(/id=["']dolar["']/i);
-  if (i < 0) throw new Error('No se encontró el bloque del dólar en la página del BCV (¿cambió el diseño?)');
-  const m = html.slice(i, i + 2500).match(/<strong>\s*([\d.]+,\d+|\d+(?:\.\d+)?)\s*<\/strong>/i);
-  if (!m) throw new Error('No se encontró el número del dólar dentro del bloque');
-  const usd = Math.round(parseFloat(m[1].replace(/\./g, '').replace(',', '.')) * 1e8) / 1e8;
-  if (!(usd > 0 && usd < 1e6)) throw new Error('Valor de dólar no válido: ' + m[1]);
+  let usd = null, visto = '';
+  // 1) Bloque id="dolar": se toma hasta el siguiente bloque de otra moneda.
+  for (const m of html.matchAll(/id=["']dolar["']/gi)) {
+    let trozo = html.slice(m.index + 1, m.index + 30000);
+    const fin = trozo.search(/id=["'](?:euro|yuan|lira|rublo|libra|yen)["']/i);
+    if (fin > 0) trozo = trozo.slice(0, fin);
+    const t = aTexto(trozo);
+    visto = visto || t.slice(0, 300);
+    const n = t.match(NUM);
+    if (n) { usd = aNumero(n[0]); break; }
+  }
+  // 2) Respaldo: en el texto de toda la página, el número que sigue a "USD".
+  if (usd === null) {
+    const t = aTexto(html);
+    const n = t.match(new RegExp('\\bUSD\\b\\s*' + NUM.source));
+    if (n) usd = aNumero(n[0].replace(/^USD\s*/i, ''));
+    else visto = visto || t.slice(0, 300);
+  }
+  if (usd === null) throw new Error('No se encontró el número del dólar. Texto visto: "' + visto + '"');
+  if (!(usd > 0 && usd < 1e6)) throw new Error('Valor de dólar no válido: ' + usd);
 
   let fecha = (html.match(/date-display-single[^>]*content=["'](\d{4}-\d{2}-\d{2})/i) || [])[1];
   if (!fecha) {
-    const t = html.match(/Fecha\s+Valor:?\s*(?:<[^>]+>\s*)*[A-Za-zÁÉÍÓÚáéíóúñÑ]+,?\s*(\d{1,2})\s+(?:de\s+)?([A-Za-zñÑ]+)\s+(?:de\s+)?(\d{4})/i);
+    const t = aTexto(html).match(/Fecha\s+Valor:?\s*[A-Za-zÁÉÍÓÚáéíóúñÑ]+,?\s*(\d{1,2})\s+(?:de\s+)?([A-Za-zñÑ]+)\s+(?:de\s+)?(\d{4})/i);
     const mes = t && MESES[t[2].toLowerCase()];
     if (mes) fecha = `${t[3]}-${String(mes).padStart(2, '0')}-${String(t[1]).padStart(2, '0')}`;
   }
