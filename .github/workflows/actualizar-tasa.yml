@@ -39,9 +39,12 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_TABLE: ${{ vars.SUPABASE_TABLE }}
         run: |
+          SUPABASE_URL="$(printf %s "$SUPABASE_URL" | tr -d '[:space:]')"
+          SUPABASE_KEY="$(printf %s "$SUPABASE_KEY" | tr -d '[:space:]')"
+          SUPABASE_TABLE="$(printf %s "$SUPABASE_TABLE" | tr -d '[:space:]')"
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ] || [ -z "$SUPABASE_TABLE" ]; then
             echo "Supabase no está configurado todavía; se omite este paso."; exit 0
           fi
           curl -fsS -o /dev/null -w "Supabase respondió HTTP %{http_code}\n" \
             "${SUPABASE_URL%/}/rest/v1/${SUPABASE_TABLE}?select=*&limit=1" \
-            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY"
+            -H "apikey: $SUPABASE_KEY"
