@@ -1,0 +1,68 @@
+name: Actualizar tasa BCV y mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '5 13 * * *'   # 9:05 a. m. hora de Venezuela (UTC-4)
+    - cron: '5 14 * * *'   # Respaldo a las 10:05 a. m.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tasa-bcv
+  cancel-in-progress: false
+
+jobs:
+  tasa-bcv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Leer el dólar del BCV
+        run: node scripts/actualizar-tasa.mjs
+
+      - name: Guardar el cambio en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tasas-bcv.json
+          git diff --cached --quiet || { git commit -m "Tasa BCV $(date -u +%F)"; git pull --rebase -q; git push; }
+
+  mantener-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta diaria a Supabase (evita que el proyecto se pause)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_TABLE: ${{ vars.SUPABASE_TABLE }}
+        run: |
+          SUPABASE_URL="$(printf %s "$SUPABASE_URL" | tr -d '[:space:]')"
+          SUPABASE_KEY="$(printf %s "$SUPABASE_KEY" | tr -d '[:space:]')"
+          SUPABASE_TABLE="$(printf %s "$SUPABASE_TABLE" | tr -d '[:space:]')"
+
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ] || [ -z "$SUPABASE_TABLE" ]; then
+            echo "Error: Faltan variables de configuración de Supabase."
+            exit 1
+          fi
+
+          echo "Iniciando consulta a Supabase..."
+          HTTP_CODE=$(curl -sS \
+            -o response.txt \
+            -w "%{http_code}" \
+            "${SUPABASE_URL%/}/rest/v1/${SUPABASE_TABLE}?select=*&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+
+          echo "Supabase respondió HTTP: $HTTP_CODE"
+          if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+            echo "Conexión con Supabase exitosa."
+          else
+            echo "Error al consultar Supabase. Respuesta del servidor:"
+            cat response.txt
+            exit 1
+          fi
