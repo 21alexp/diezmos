@@ -31,17 +31,25 @@ function descargar(url, saltos = 0) {
   });
 }
 
-export function leerTasa(html) {
-  const i = html.search(/id=["']dolar["']/i);
-  if (i < 0) throw new Error('No se encontró el bloque del dólar en la página del BCV (¿cambió el diseño?)');
-  const m = html.slice(i, i + 2500).match(/<strong>\s*([\d.]+,\d+|\d+(?:\.\d+)?)\s*<\/strong>/i);
-  if (!m) throw new Error('No se encontró el número del dólar dentro del bloque');
-  const usd = Math.round(parseFloat(m[1].replace(/\./g, '').replace(',', '.')) * 1e8) / 1e8;
-  if (!(usd > 0 && usd < 1e6)) throw new Error('Valor de dólar no válido: ' + m[1]);
+const NUM = /(\d{1,3}(?:\.\d{3})+,\d+|\d+,\d+|\d+\.\d{2,})/;
+const aTexto = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 
+export function leerTasa(html) {
+  // 1) Buscar el bloque del dólar (por id) o, si cambió el diseño, la etiqueta "USD"
+  let i = html.search(/id=["']dolar["']/i);
+  if (i < 0) i = html.search(/>\s*USD\s*</);
+  if (i < 0) throw new Error('No se encontró el bloque del dólar en la página del BCV (¿cambió el diseño?)');
+  const trozo = aTexto(html.slice(i, i + 6000));
+  const m = trozo.match(NUM);
+  if (!m) throw new Error('No se encontró el número del dólar dentro del bloque. Texto visto: ' + trozo.slice(0, 300));
+  const crudo = m[1];
+  const usd = Math.round(parseFloat(crudo.includes(',') ? crudo.replace(/\./g, '').replace(',', '.') : crudo) * 1e8) / 1e8;
+  if (!(usd > 0 && usd < 1e6)) throw new Error('Valor de dólar no válido: ' + crudo);
+
+  // 2) Fecha Valor: atributo content="AAAA-MM-DD", o texto "Jueves, 10 Diciembre 2026"
   let fecha = (html.match(/date-display-single[^>]*content=["'](\d{4}-\d{2}-\d{2})/i) || [])[1];
   if (!fecha) {
-    const t = html.match(/Fecha\s+Valor:?\s*(?:<[^>]+>\s*)*[A-Za-zÁÉÍÓÚáéíóúñÑ]+,?\s*(\d{1,2})\s+(?:de\s+)?([A-Za-zñÑ]+)\s+(?:de\s+)?(\d{4})/i);
+    const t = aTexto(html).match(/(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo),?\s*(\d{1,2})\s+(?:de\s+)?([A-Za-zñÑ]+)\s+(?:de\s+)?(\d{4})/i);
     const mes = t && MESES[t[2].toLowerCase()];
     if (mes) fecha = `${t[3]}-${String(mes).padStart(2, '0')}-${String(t[1]).padStart(2, '0')}`;
   }
