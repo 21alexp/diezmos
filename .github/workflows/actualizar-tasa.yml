@@ -1,10 +1,11 @@
+
 name: Actualizar tasa BCV y mantener Supabase activo
 
 on:
   schedule:
-    - cron: '5 13 * * *'   # 9:05 a. m. hora de Venezuela (UTC-4) = 13:05 UTC
-    - cron: '5 14 * * *'   # respaldo a las 10:05 a. m. por si GitHub retrasa o salta la primera
-  workflow_dispatch:        # permite ejecutarlo a mano desde la pestaña Actions
+    - cron: '5 13 * * *'   # 9:05 a. m. hora de Venezuela
+    - cron: '5 14 * * *'   # Respaldo a las 10:05 a. m.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,11 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Leer el dólar del BCV
         run: node scripts/actualizar-tasa.mjs
+
       - name: Guardar el cambio en el repositorio
         run: |
           git config user.name "github-actions[bot]"
@@ -42,9 +46,27 @@ jobs:
           SUPABASE_URL="$(printf %s "$SUPABASE_URL" | tr -d '[:space:]')"
           SUPABASE_KEY="$(printf %s "$SUPABASE_KEY" | tr -d '[:space:]')"
           SUPABASE_TABLE="$(printf %s "$SUPABASE_TABLE" | tr -d '[:space:]')"
+
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ] || [ -z "$SUPABASE_TABLE" ]; then
-            echo "Supabase no está configurado todavía; se omite este paso."; exit 0
+            echo "Error: Faltan variables de configuración de Supabase."
+            exit 1
           fi
-          curl -fsS -o /dev/null -w "Supabase respondió HTTP %{http_code}\n" \
+
+          echo "Iniciando consulta a Supabase..."
+
+          HTTP_CODE=$(curl -sS \
+            -o response.txt \
+            -w "%{http_code}" \
             "${SUPABASE_URL%/}/rest/v1/${SUPABASE_TABLE}?select=*&limit=1" \
-            -H "apikey: $SUPABASE_KEY"
+            -H "apikey: $SUPABASE_KEY")
+
+          echo "Supabase respondió HTTP: $HTTP_CODE"
+
+          if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+            echo "Conexión con Supabase exitosa."
+          else
+            echo "Error al consultar Supabase."
+            echo "Respuesta del servidor:"
+            cat response.txt
+            exit 1
+          fi
