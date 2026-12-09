@@ -290,7 +290,15 @@ const fmtRate=n=>Number(n).toLocaleString('es-VE',{minimumFractionDigits:2,maxim
 const fmtIn=n=>Number(n)>0?Number(n).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:true}):'';
 const fmtDay=d=>d.split('-').reverse().join('/');
 function bcvFor(d){const h=bcv.historial||{};if(h[d]>0)return {v:h[d],src:'bcv',d};const prev=Object.keys(h).filter(k=>k<d).sort().pop();return prev&&(new Date(d)-new Date(prev))/864e5<=4?{v:h[prev],src:'vigente',d:prev}:null}
-function rateInfo(d){return db.rates[d]>0?{v:db.rates[d],src:'manual',d}:bcvFor(d)}
+function rateInfo(d){
+ // Para un registro con fecha de hoy, usar la última tasa BCV disponible aunque el publicador lleve varios días sin actualizarse.
+ // Para fechas anteriores se conserva la búsqueda histórica y nunca se asigna una tasa actual a un pago pasado.
+ if(db.rates[d]>0)return {v:db.rates[d],src:'manual',d};
+ const exactOrRecent=bcvFor(d);
+ if(exactOrRecent)return exactOrRecent;
+ if(d===today()){const latest=latestBcv();if(latest)return {...latest,src:'vigente'};}
+ return null;
+}
 function latestBcv(){
  const actual=bcv.actual;
  if(actual&&actual.fecha&&Number(actual.usd)>0)return {v:Number(actual.usd),src:'bcv',d:actual.fecha};
@@ -417,7 +425,7 @@ const partHash=k=>hashStr(JSON.stringify(db[k]));
 const isBlank=k=>k==='records'?!db.records.length:k==='rates'?!Object.keys(db.rates).length:JSON.stringify(db.settings)===JSON.stringify(blank.settings);
 function setSync(txt,cls){const c=$('syncChip'),b=$('syncBadge');if(c)c.textContent='☁ '+txt;if(b)b.textContent=txt;if(c)c.style.borderColor=cls==='ok'?'var(--accent)':cls==='err'?'var(--danger)':'';$('syncUser').textContent=syncUser?('Sesión: '+syncUser.email):'Sin sesión iniciada';$('syncLogin').textContent=syncUser?'Cerrar sesión':'Iniciar sesión'}
 function showAuth(){$('authMsg').style.display='none';$('authModal').classList.add('open');setTimeout(()=>$('authEmail').focus(),50)}
-function backupLocal(k){try{localStorage.setItem('control_diezmos_copia_antes_de_nube',JSON.stringify({fecha:new Date().toISOString(),parte:k,datos:db[k]}))}catch{}}
+function backupLocal(k){try{const who=syncUser?.id||'sin_usuario';const key=`control_diezmos_respaldo_${who}_${k}_${Date.now()}`;localStorage.setItem(key,JSON.stringify({fecha:new Date().toISOString(),usuario:who,parte:k,datos:db[k]}));console.info('Respaldo local creado:',key)}catch(e){console.error('No se pudo crear el respaldo local:',e);throw e}}
 function applyCloud(k,row){db[k]=k==='settings'?{...blank.settings,...row.data}:k==='records'?(Array.isArray(row.data)?row.data:[]):(row.data&&typeof row.data==='object'?row.data:{});meta.base[k]=row.version;meta.sent[k]=partHash(k);saveMeta();try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch{}}
 function refreshAfterCloud(){document.documentElement.dataset.theme=db.settings.theme||'dark';applyIdentity();initPrintFields();initChartPicks();$('printOrientation').value=db.settings.printOrientation||'landscape';$('chartOrientation').value=db.settings.chartOrientation||'same';setPrintOrientation();updateDatalists();renderAll()}
 async function pushKey(k,ver){
